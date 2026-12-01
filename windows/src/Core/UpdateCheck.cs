@@ -19,7 +19,12 @@ public sealed record UpdateInfo(bool Available, string Version, string Url, stri
 /// </summary>
 public static class UpdateCheck
 {
-    public const string Repo = "RIX-REZA/RIX-AETHER";
+    /// <summary>
+    /// Where releases are published. 1.0.9 moved development to a separate
+    /// repository; the constant is read by both the app check and the core
+    /// updater so the two can never point at different places.
+    /// </summary>
+    public const string Repo = "RIX-REZA/aether-private";
     public const string ReleasesBase = "https://github.com/" + Repo + "/releases";
 
     /// <summary>The app's own version — the same one the installer records.</summary>
@@ -35,6 +40,9 @@ public static class UpdateCheck
             request.Headers.UserAgent.ParseAdd("RIX/" + Current.ToString(3));
 
             using var response = await http.SendAsync(request, token);
+            if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                return new UpdateInfo(false, "", ReleasesBase + "/latest",
+                    "مخزن خصوصی است؛ صفحهٔ انتشار در مرورگر باز می‌شود / the repository is private");
             response.EnsureSuccessStatusCode();
 
             await using var stream = await response.Content.ReadAsStreamAsync(token);
@@ -52,8 +60,10 @@ public static class UpdateCheck
         catch (Exception ex)
         {
             // A check that cannot run (no network, rate limit) is "no update
-            // known", with the reason, not an error dialog over the dial.
-            return new UpdateInfo(false, "", "", ex.Message);
+            // known", with the reason, not an error dialog over the dial. A
+            // private repository answers 404 anonymously, so the release page
+            // is still returned: the button can open it for a signed-in owner.
+            return new UpdateInfo(false, "", ReleasesBase + "/latest", ex.Message);
         }
     }
 

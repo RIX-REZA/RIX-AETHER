@@ -46,6 +46,12 @@ static fn_hev_stats g_hev_stats;
 /* Last dlopen/dlsym failure, surfaced through nativeDiagnostics(). */
 static char g_load_error[512];
 
+/* An absolute path to a libaether.so installed by the in-app core updater.
+ * Empty means "use the library packaged in the APK", which is the normal
+ * case; a downloaded core is loaded only after its SHA-256 matched the one
+ * published beside it. */
+static char g_aether_path[1024];
+
 static void set_error(const char *what, const char *detail) {
     snprintf(g_load_error, sizeof(g_load_error), "%s: %s", what,
              detail ? detail : "(no detail)");
@@ -70,8 +76,22 @@ static int load_aether(void) {
     if (g_aether_handle != NULL) {
         return 0;
     }
-    /* RTLD_GLOBAL so symbols needed by the library's own dependencies resolve. */
-    g_aether_handle = dlopen("libaether.so", RTLD_NOW | RTLD_GLOBAL);
+    /* RTLD_GLOBAL so symbols needed by the library's own dependencies resolve.
+     * An updated core lives in the app's private files directory; the bundled
+     * one is the fallback, so a bad update can always be undone by clearing
+     * the setting rather than by reinstalling the APK. */
+    if (g_aether_path[0] != '\0') {
+        g_aether_handle = dlopen(g_aether_path, RTLD_NOW | RTLD_GLOBAL);
+        if (g_aether_handle != NULL) {
+            LOGI("loaded updated core %s", g_aether_path);
+        } else {
+            LOGE("updated core %s did not load: %s", g_aether_path, dlerror());
+            g_aether_path[0] = '\0';
+        }
+    }
+    if (g_aether_handle == NULL) {
+        g_aether_handle = dlopen("libaether.so", RTLD_NOW | RTLD_GLOBAL);
+    }
     if (g_aether_handle == NULL) {
         g_aether_handle = dlopen("libaether", RTLD_NOW | RTLD_GLOBAL);
     }
@@ -137,6 +157,37 @@ static int load_hev(void) {
 /* ------------------------------------------------------------------ *
  * Diagnostics
  * ------------------------------------------------------------------ */
+
+/* Sets (or clears, with NULL) the updated core path. Loading is lazy, so this
+ * has to be called before the first core call, not after. */
+JNIEXPORT void JNICALL
+Java_com_rix_vpn_core_NativeBridge_nativeSetCorePath(JNIEnv *env, jclass clazz, jstring path) {
+    (void) clazz;
+    g_aether_path[0] = '\0';
+    if (path == NULL) {
+        return;
+    }
+    const char *text = (*env)->GetStringUTFChars(env, path, NULL);
+    if (text == NULL) {
+        return;
+    }
+    snprintf(g_aether_path, sizeof(g_aether_path), "%s", text);
+    (*env)->ReleaseStringUTFChars(env, path, text);
+    LOGI("core override set to %s", g_aether_path);
+
+    /* If the bundled core was already resolved, drop it so the next call
+     * picks up the new file. */
+    if (g_aether_handle != NULL) {
+        dlclose(g_aether_handle);
+        g_aether_handle = NULL;
+    }
+    g_aether_version = NULL;
+    g_aether_string_free = NULL;
+    g_aether_core_start = NULL;
+    g_aether_job_poll = NULL;
+    g_aether_job_cancel = NULL;
+    g_aether_job_free = NULL;
+}
 
 JNIEXPORT jstring JNICALL
 Java_com_rix_vpn_core_NativeBridge_nativeDiagnostics(JNIEnv *env, jclass clazz) {

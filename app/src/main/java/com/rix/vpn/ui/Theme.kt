@@ -39,6 +39,8 @@ data class RixPalette(
     val stroke: Color,
     val teal: Color,
     val tealDeep: Color,
+    /** The light end of the accent gradient, for orbs and highlights. */
+    val tealLift: Color,
     val text: Color,
     val textMuted: Color,
     val danger: Color,
@@ -49,38 +51,46 @@ data class RixPalette(
     val wellTeal: Float
 )
 
+/**
+ * The 1.0.9 skin, "aurora": a colder, deeper base and an azure-to-deep-blue
+ * accent. 1.0.8 was teal on near-black; the layout is the same, but the
+ * gradient reads as light moving through the orb instead of a flat fill, and
+ * the muted text has enough contrast on the darker surface to stay legible.
+ */
 val RixDarkPalette = RixPalette(
     isDark = true,
-    background = Color(0xFF07070D),
-    backgroundLift = Color(0xFF0B0B16),
-    surface = Color(0xFF10101F),
-    surfaceHigh = Color(0xFF17172B),
-    stroke = Color(0xFF23233C),
-    teal = Color(0xFF2BD9C4),
-    tealDeep = Color(0xFF12A08F),
-    text = Color(0xFFEFEDFF),
-    textMuted = Color(0xFF8E8BAD),
-    danger = Color(0xFFFF5C7A),
+    background = Color(0xFF05070F),
+    backgroundLift = Color(0xFF080C18),
+    surface = Color(0xFF0D1324),
+    surfaceHigh = Color(0xFF141C31),
+    stroke = Color(0xFF23304B),
+    teal = Color(0xFF53A6FF),
+    tealDeep = Color(0xFF3B5BFF),
+    tealLift = Color(0xFF7AD8FF),
+    text = Color(0xFFEDF3FF),
+    textMuted = Color(0xFF8C9AB8),
+    danger = Color(0xFFFF6B81),
     warning = Color(0xFFFFC46B),
-    onAccent = Color(0xFF0B0616),
-    wellTeal = 0.10f
+    onAccent = Color(0xFF04101F),
+    wellTeal = 0.12f
 )
 
 val RixLightPalette = RixPalette(
     isDark = false,
-    background = Color(0xFFF3F3F9),
+    background = Color(0xFFF2F6FC),
     backgroundLift = Color(0xFFFFFFFF),
-    surface = Color(0xFFFCFCFE),
-    surfaceHigh = Color(0xFFFFFFFF),
-    stroke = Color(0xFFE1E1EE),
-    teal = Color(0xFF0C9C8C),
-    tealDeep = Color(0xFF0A8377),
-    text = Color(0xFF14142B),
-    textMuted = Color(0xFF6C6C88),
+    surface = Color(0xFFFFFFFF),
+    surfaceHigh = Color(0xFFF7FAFF),
+    stroke = Color(0xFFD9E3F2),
+    teal = Color(0xFF1D6FE8),
+    tealDeep = Color(0xFF2F4CE0),
+    tealLift = Color(0xFF4FA8FF),
+    text = Color(0xFF101A2E),
+    textMuted = Color(0xFF5E6C86),
     danger = Color(0xFFD62B4B),
     warning = Color(0xFFA96B05),
     onAccent = Color(0xFFFFFFFF),
-    wellTeal = 0.07f
+    wellTeal = 0.08f
 )
 
 val LocalRixPalette = staticCompositionLocalOf { RixDarkPalette }
@@ -101,6 +111,7 @@ object RixColors {
     val Stroke: Color @Composable @ReadOnlyComposable get() = LocalRixPalette.current.stroke
     val Teal: Color @Composable @ReadOnlyComposable get() = LocalRixPalette.current.teal
     val TealDeep: Color @Composable @ReadOnlyComposable get() = LocalRixPalette.current.tealDeep
+    val TealLift: Color @Composable @ReadOnlyComposable get() = LocalRixPalette.current.tealLift
     val Text: Color @Composable @ReadOnlyComposable get() = LocalRixPalette.current.text
     val TextMuted: Color @Composable @ReadOnlyComposable get() = LocalRixPalette.current.textMuted
     val Danger: Color @Composable @ReadOnlyComposable get() = LocalRixPalette.current.danger

@@ -1,17 +1,17 @@
 <div align="center">
   <img src="docs/banner.svg" alt="RIX — کلاینت شبکه WARP و MASQUE" width="920">
   <h1>RIX-AETHER</h1>
-  <h3>کنسول شبکه // اندروید + ویندوز</h3>
+  <h3>کنسول شبکه // اندروید · ویندوز · مک</h3>
   <p><strong>اتصال واقعی، فقط وقتی تأیید می‌شود که ترافیک از تونل عبور کند و پاسخ برگردد.</strong></p>
   <p>توسعه و نگهداری: <a href="https://github.com/rix-reza">REZA-RIX</a></p>
 
   <p>
-    <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest"><img src="https://img.shields.io/github/v/release/RIX-REZA/RIX-AETHER?style=for-the-badge&color=18C7B5&label=LATEST%20RELEASE" alt="آخرین انتشار"></a>
-    <a href="https://github.com/RIX-REZA/RIX-AETHER/releases"><img src="https://img.shields.io/github/downloads/RIX-REZA/RIX-AETHER/total?style=for-the-badge&color=38BDF8&label=DOWNLOADS" alt="دانلودها"></a>
-    <a href="https://github.com/RIX-REZA/RIX-AETHER/actions/workflows/android-rix.yml"><img src="https://img.shields.io/github/actions/workflow/status/RIX-REZA/RIX-AETHER/android-rix.yml?branch=main&style=for-the-badge&label=ANDROID%20CI" alt="وضعیت CI اندروید"></a>
+    <a href="https://github.com/RIX-REZA/aether-private/releases/latest"><img src="https://img.shields.io/github/v/release/RIX-REZA/aether-private?style=for-the-badge&color=53A6FF&label=LATEST%20RELEASE" alt="آخرین انتشار"></a>
+    <a href="https://github.com/RIX-REZA/aether-private/releases"><img src="https://img.shields.io/github/downloads/RIX-REZA/aether-private/total?style=for-the-badge&color=7AD8FF&label=DOWNLOADS" alt="دانلودها"></a>
+    <a href="https://github.com/RIX-REZA/aether-private/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/RIX-REZA/aether-private/release.yml?branch=main&style=for-the-badge&label=RELEASE%20CI" alt="وضعیت CI انتشار"></a>
   </p>
   <p>
-    <a href="README.md">English</a> · <strong>فارسی</strong> · <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest">دانلود آخرین نسخه</a> · <a href="https://github.com/rix-reza">توسعه‌دهنده</a>
+    <a href="README.md">English</a> · <strong>فارسی</strong> · <a href="https://github.com/RIX-REZA/aether-private/releases/latest">دانلود آخرین نسخه</a> · <a href="https://github.com/rix-reza">توسعه‌دهنده</a>
   </p>
 </div>
 
@@ -72,55 +72,56 @@
 ## ⚡ منطقه دریافت
 
 <div align="center">
-  <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest"><img src="https://img.shields.io/badge/دریافت_آخرین_نسخه-مشاهده_انتشارها-18C7B5?style=for-the-badge&logo=github&logoColor=white" alt="دریافت آخرین نسخه"></a>
+  <a href="https://github.com/RIX-REZA/aether-private/releases/latest"><img src="https://img.shields.io/badge/دریافت_آخرین_نسخه-مشاهده_انتشارها-53A6FF?style=for-the-badge&logo=github&logoColor=white" alt="دریافت آخرین نسخه"></a>
 </div>
 
 | بسته | فایل آخرین انتشار ثبت‌شده | توضیحات |
 |:--|:--|:--|
-| **اندروید · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Android-ARMv7.apk) · ۲۵.۸ MiB | دستگاه‌های ۳۲ بیتی ARM، معماری `armeabi-v7a` |
-| **اندروید · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Android-ARM64.apk) · ۲۶.۲ MiB | دستگاه‌های ۶۴ بیتی ARM، معماری `arm64-v8a` |
-| **اندروید · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Android-Universal.apk) · ۴۱.۲ MiB | هر دو معماری ARM را دارد؛ اگر مطمئن نیستید این را بردارید |
-| **ویندوز ۱۰ · پرتابل** | [`RIX-AETHER-Windows-10-Portable.zip`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Windows-10-Portable.zip) · ۸۴.۴ MiB | استخراج و اجرا؛ داده‌ها در پوشهٔ `data\` کنار `RIX.exe` می‌مانند |
-| **ویندوز ۱۱ · پرتابل** | [`RIX-AETHER-Windows-11-Portable.zip`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Windows-11-Portable.zip) · ۸۴.۴ MiB | دقیقاً همان آرشیو پرتابل ویندوز ۱۰؛ حداقل ویندوز ۱۱ فقط در نصاب دسکتاپ اعمال می‌شود |
-| **ویندوز ۱۰ · دسکتاپ** | [`RIX-AETHER-Windows-10-Desktop-Setup.exe`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Windows-10-Desktop-Setup.exe) · ۷۶.۷ MiB | نصاب برای کاربر فعلی، ویندوز ۱۰ نسخه ۱۸۰۹ (build 17763) یا جدیدتر |
-| **ویندوز ۱۱ · دسکتاپ** | [`RIX-AETHER-Windows-11-Desktop-Setup.exe`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Windows-11-Desktop-Setup.exe) · ۷۶.۷ MiB | نصاب برای کاربر فعلی، ویندوز ۱۱ (build 22000) یا جدیدتر |
-| **هش‌ها** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/SHA256SUMS.txt) | همهٔ فایل‌های بالا را پوشش می‌دهد؛ هر فایل یک فایل کنار `.sha256` هم دارد |
-| **یادداشت انتشار** | [نسخه v1.0.8](https://github.com/RIX-REZA/RIX-AETHER/releases/tag/v1.0.8) | ساخت چندسکویی نسخه ۱.۰.۸ |
+| **اندروید · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-ARMv7.apk) | دستگاه‌های ۳۲ بیتی ARM، معماری `armeabi-v7a` |
+| **اندروید · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-ARM64.apk) | دستگاه‌های ۶۴ بیتی ARM، معماری `arm64-v8a` |
+| **اندروید · x86_64** | [`RIX-AETHER-Android-x86_64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-x86_64.apk) | شبیه‌سازها و ChromeOS، معماری `x86_64` |
+| **اندروید · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-Universal.apk) | هر دو معماری ARM را دارد؛ اگر مطمئن نیستید این را بردارید |
+| **ویندوز x64** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x64-Desktop-Setup.exe) | بیشتر رایانه‌ها؛ تونل کامل همراه آن است |
+| **ویندوز x86** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x86-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x86-Desktop-Setup.exe) | ویندوز ۱۰ سی‌ودو بیتی |
+| **ویندوز ARM64** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-ARM64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-ARM64-Desktop-Setup.exe) | ویندوز روی ARM |
+| **مک · Apple silicon** | [`RIX-AETHER-macOS-ARM64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-macOS-ARM64.zip) | کلاینت نوار منو، مک ۱۱+ |
+| **مک · Intel** | [`RIX-AETHER-macOS-x64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-macOS-x64.zip) | کلاینت نوار منو، مک ۱۱+ |
+| **هسته‌ها** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/SHA256SUMS.txt) | به‌همراه `aether-windows-*.exe` و `libaether-<abi>.so` برای به‌روزرسانی درون‌برنامه‌ای |
+| **یادداشت انتشار** | [نسخه v1.0.9](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.9) | تغییرات نسخه ۱.۰.۹ |
 
 <details>
   <summary><strong>📦 یکپارچگی فایل انتشار · SHA-256</strong></summary>
 
   ```text
-  f88be5e9d935b64ed2aea393c5f1f25345b54087fb36a7cd9be82f3502b93bb7  RIX-AETHER-Android-ARM64.apk
-  a83f807d58046946191e87bfec4833a4713f2d44c79bce66e6e0fbf2ada37fa5  RIX-AETHER-Android-ARMv7.apk
-  23acdec100dd1e01acc5f0ea003ab331f1d463465b0587da78116a627f0a2e8e  RIX-AETHER-Android-Universal.apk
-  f61b43502d9f5737bfa71bc6d9233d68fb8ae81cb7292ddc205bacf427213cf2  RIX-AETHER-Windows-10-Desktop-Setup.exe
-  00154ca28d654e946b5688a3ac43fc35670d73b2105763c883890bdf0d6f84c5  RIX-AETHER-Windows-10-Portable.zip
-  135ec89aaff826ede3e55871f96fce25560a4119041d2f39bd943a9a8d96c4ca  RIX-AETHER-Windows-11-Desktop-Setup.exe
-  00154ca28d654e946b5688a3ac43fc35670d73b2105763c883890bdf0d6f84c5  RIX-AETHER-Windows-11-Portable.zip
+  sha256sum -c SHA256SUMS.txt
   ```
+
+  فایل `SHA256SUMS.txt` از همان فایل‌هایی ساخته می‌شود که واقعاً در انتشار بارگذاری شده‌اند، پس فهرست معتبر همان است. هر فایل یک فایل کنار `<filename>.sha256` هم دارد که به‌روزرسان هستهٔ درون‌برنامه‌ای همان را دانلود می‌کند.
+
 </details>
 
 ### 🧾 آیا این نسخه رسمی است؟
 
-فقط از [صفحهٔ انتشارها](https://github.com/RIX-REZA/RIX-AETHER/releases) دانلود کن. هر منبع دیگری ساختِ شخص دیگری است، با هر امضایی که داشته باشد. برای فایل‌های چندسکویی فعلی دو بررسی در دسترس است:
+فقط از [صفحهٔ انتشارها](https://github.com/RIX-REZA/aether-private/releases) دانلود کن. هر منبع دیگری ساختِ شخص دیگری است، با هر امضایی که داشته باشد. برای فایل‌های این انتشار دو بررسی در دسترس است:
 
-۱. **هش.** فایل `SHA256SUMS.txt` هر هفت فایل منتشرشده را پوشش می‌دهد و هر فایل یک فایل کنار `<filename>.sha256` هم دارد. آن را با فایل دانلود‌شده مقایسه کن (`sha256sum -c SHA256SUMS.txt`). این فقط دانلود ناقص یا جابه‌جاشده را می‌گیرد و بس — هر کسی می‌تواند برای فایل خودش هش بگذارد.
-۲. **امضای اندروید.** دستور `apksigner verify --print-certs RIX-AETHER-Android-Universal.apk` مقدار `CN=RIX VPN` و اثر انگشت SHA-256 گواهی `dc351af6…` را چاپ می‌کند. این ثابت می‌کند فایل با کلید *دیگری* امضا نشده؛ ولی ثابت نمی‌کند ساختِ ماست: آن کلید از زمانی که در همین مخزن کامیت شد عمومی است، پس یک فایل جعلی هم می‌تواند همان اثر انگشت را نشان دهد. توضیح کامل در [SECURITY.md](SECURITY.md) است و راه بیرون رفتن از این وضع، همان چرخش کلید.
+۱. **هش.** فایل `SHA256SUMS.txt` همهٔ فایل‌های منتشرشده را پوشش می‌دهد و هر فایل یک فایل کنار `<filename>.sha256` هم دارد. آن را با فایل دانلود‌شده مقایسه کن (`sha256sum -c SHA256SUMS.txt`). این فقط دانلود ناقص یا جابه‌جاشده را می‌گیرد و بس — هر کسی می‌تواند برای فایل خودش هش بگذارد.
+۲. **امضای اندروید.** دستور `apksigner verify --print-certs RIX-AETHER-Android-Universal.apk` گواهی‌ای را چاپ می‌کند که فایل با آن امضا شده است. این ثابت می‌کند فایل با کلید *دیگری* امضا نشده؛ ولی ثابت نمی‌کند ساختِ ماست: کلید امضا همراه فایل قابل کپی است، پس یک APK جعلی هم می‌تواند همان اثر انگشت را نشان دهد. توضیح کامل تاریخچهٔ کلید و برنامهٔ چرخش آن در [SECURITY.md](SECURITY.md) است.
 
-فایل‌های چندسکویی توسط اجرای `44127338916` از ورکفلوی `multi-platform-release.yml` روی کامیت `5504157` (تگ `v1.0.8`) ساخته شده‌اند (کتابخانه‌های Native و APKهای امضاشدهٔ اندروید روی لینوکس، فایل اجرایی و نصاب‌های ویندوز روی رانر x64 ویندوز). این فایل‌ها **attestation ساخت گیت‌هاب ندارند**، پس `gh attestation verify` برای این مجموعه در دسترس نیست. attestation صادرشده برای APK از `android-rix.yml` شامل هیچ‌کدام از فایل‌های این انتشار نمی‌شود.
+همهٔ فایل‌ها با یک ورکفلوی واحد، `.github/workflows/release.yml` در همین مخزن، ساخته می‌شوند: کتابخانه‌های Native و APKهای امضاشدهٔ اندروید روی لینوکس، فایل‌های اجرایی و نصاب‌های ویندوز روی رانرهای ویندوز (x64، x86 و ARM64) و بستهٔ مک روی رانر مک. ورکفلو فقط از اجرای خودش منتشر می‌کند و هیچ فایلی از مخزن دیگری یا از پیش ساخته‌شده کپی نمی‌شود. این فایل‌ها **attestation ساخت گیت‌هاب ندارند**، پس `gh attestation verify` برای این مجموعه در دسترس نیست.
 
 اگر نسخهٔ تغییرداده‌ای را بازتوزیع می‌کنی، [TRADEMARK.md](TRADEMARK.md) فهرست می‌کند چه چیزهایی باید عوض شود: نام، شناسهٔ برنامه و آیکون‌ها. فورک آزاد است و این پروژه جلوی آن را نمی‌گیرد؛ آنچه اینجا می‌ماند نام و آیکون‌هاست.
 
 > [!NOTE]
-> نسخه **۱.۰.۸** کارت اسکن ویندوز را که می‌توانست بعد از پایان اسکن روی «در حال اسکن» بماند درست می‌کند و اسکنر اندروید را واقعی می‌کند: هر آدرس با TCP و دست‌دادن TLS همراه SNI آزمایش می‌شود، با پیشرفت زنده و فهرست رتبه‌بندی‌شده. اتصال اول هرگز منتظر اسکن نمی‌ماند — همیشه با مسیر خود هسته انجام می‌شود و آدرس اسکن‌شده فقط در تلاش‌های بعدی و پس از شکست آن مسیر آزمایش می‌شود. صفحهٔ خانهٔ اندروید به هدر، وضعیت، دکمهٔ اتصال و دو شمارنده محدود شده است؛ اسکنر، تنظیمات و لاگ داخل منوی همبرگری هستند و یک تیپ یک‌باره و قابل بستن می‌گوید اسکن اختیاری است. رنگ‌های تأکیدی بنفش و نیلی از هر دو پالت حذف شده‌اند.
+> نسخه **۱.۰.۹** نخستین نسخه‌ای است که تونل کامل ویندوز در آن کار می‌کند: رابط بدون دسترسی مدیر، `RIX-Tunnel.exe` را با `runas` بالا می‌آورد و خودِ هلپر — نه رابط — مالک Wintun، مسیر پیش‌فرض محدود به رابط تونل و کیل‌سوییچ است. هر پنج موتور اسکن حالا کار می‌کنند، چون مهلت اتصال از حالت اسکن پیروی می‌کند و دیگر یک پنجرهٔ ثابت ۱۵ ثانیه‌ای نیست (Turbo ۲۰ ثانیه تا Ironclad ۱۸۰ ثانیه در اندروید و ۶۰ تا ۳۰۰ ثانیه در ویندوز). MASQUE و WireGuard یک پروفایل مخصوص هر اپراتور می‌گیرند (MCI، ایرانسل، رایتل، شاتل و آسیاتک جداگانه تنظیم می‌شوند) و در تلاش‌های بعدی، لبهٔ اسکن‌شدهٔ WARP به‌صورت `--peer` تزریق می‌شود. هر دو پلتفرم به پالت «aurora» رفته‌اند، همهٔ کشورهای سایفون قابل انتخاب‌اند و برنامه می‌تواند هستهٔ خودش را از همان انتشاری که نصب شده به‌روز کند.
 >
-> نسخه **۱.۰.۷** رابط کاربری هر دو نسخه را از نو ساخت و علت لگ اندروید را برداشت: شمارنده‌های ترافیک در همان حالتی بودند که فاز اتصال در آن قرار داشت، پس هر خواندن کل صفحه را از نو می‌ساخت. حالا روی جریان جدا هستند و فقط ساعت جلسه و کاشی‌های ترافیک با آن‌ها به‌روز می‌شوند.
+> نسخه **۱.۰.۹** همهٔ معماری‌ها را هم منتشر می‌کند: اندروید ARMv7، ARM64، x86_64 و Universal؛ ویندوز x64، x86 و ARM64 (پرتابل و نصاب)؛ و مک روی Apple silicon و Intel، برای نخستین بار.
 >
-> انتشار چندسکویی همچنین APKهای جداگانهٔ ARMv7، ARM64 و Universal و نسخه‌های پرتابل و دسکتاپ ویندوز ۱۰ و ۱۱ را منتشر می‌کند. ویندوز فقط x64 است: هستهٔ Aether ویندوز در این نسخه x86_64 است، بنابراین بستهٔ ARM64 ویندوز منتشر نمی‌شود.
+> نسخه **۱.۰.۸** کارت اسکن ویندوز را که می‌توانست بعد از پایان اسکن روی «در حال اسکن» بماند درست کرد و اسکنر اندروید را با آزمایش TCP + TLS/SNI و فهرست رتبه‌بندی‌شده واقعی کرد.
 >
 > [!IMPORTANT]
 > کاربرانی که از نسخه **۱.۰.۲ یا قدیمی‌تر** ارتقا می‌دهند، باید نسخه قدیمی را یک‌بار حذف کنند؛ زیرا آن نسخه‌ها با امضای موقت و متغیر CI ساخته شده بودند. از نسخه ۱.۰.۳ به بعد از هویت امضای ثابت استفاده می‌شود که جزئیاتش در مخزن آمده است.
+>
+> بستهٔ مک با امضای ad-hoc و بدون notarisation منتشر می‌شود؛ اجرای اول پیام استاندارد «توسعه‌دهنده ناشناس» را نشان می‌دهد. ساخت iOS فقط وقتی انجام می‌شود که کلیدهای امضای اپل تنظیم شده باشند — جزئیات در یادداشت انتشار.
 
 ## 🏆 قابلیت‌های بازشده
 
@@ -164,6 +165,11 @@
 - 🪜 نوار مراحل، هر مرحله را فقط با شاهد روشن می‌کند — هسته، شنونده، سایفون، تونل، خروج — پس شنونده‌ای که فقط پورت را باز کرده، هرگز به‌جای تونل نشان داده نمی‌شود.
 - 🛑 ضربهٔ دوم روی دکمهٔ اتصال، تلاشی که هنوز در جریان است را لغو می‌کند.
 - 🔒 طبق مستندات پروژه، برنامه حساب کاربری، SDK تحلیل‌گر، تبلیغات، تله‌متری یا سرویس گزارش خطا ندارد.
+- 🧱 **پنج موتور اسکن** — Turbo، Balanced، Thorough، Verified و Ironclad — هرکدام با مهلت اتصالی که با کاری که می‌کند هم‌خوان است.
+- 🛡️ **تونل کامل ویندوز (x64)** با مسیر پیش‌فرض محدود به رابط تونل، مسیرهای عبور برای نقاط WARP و کیل‌سوییچی که در خطا بسته می‌ماند.
+- 📡 **پروفایل اپراتور** برای MCI، ایرانسل، رایتل، شاتل و آسیاتک، با کلیدی برای خاموش‌کردن تنظیم خودکار.
+- 🔄 **به‌روزرسانی درون‌برنامه‌ای**: بررسی نسخهٔ جدید در همین مخزن و دانلود و تأیید هستهٔ تازه.
+- 🌍 **همهٔ کشورهای سایفون**، قابل جست‌وجو، در اندروید و ویندوز. بدون برچسب بتا.
 
 ## 🧩 تجهیزات ارتباطی
 
@@ -233,11 +239,14 @@ WARP / MASQUE ─────────► اینترنت
 
   | مرحله | مهلت |
   |:--|--:|
-  | بازشدن SOCKS5 هسته | ۱۵ ثانیه |
-  | تأیید گزینه اول | ۲۰ ثانیه |
-  | تأیید هر گزینه جایگزین | ۱۰ ثانیه |
+  | بازشدن SOCKS5 هسته · Turbo / Balanced / Thorough / Verified / Ironclad | ۲۰ / ۳۵ / ۷۰ / ۹۰ / ۱۸۰ ثانیه |
+  | تأیید گزینه اول | بیشترین مقدار از مهلت حالت و ۲۰ ثانیه |
+  | تأیید هر گزینه جایگزین | بیشترین مقدار از مهلت حالت و ۱۰ ثانیه |
+  | آخرین پرش سایفون | ۶۰ ثانیه |
   | هر تلاش بررسی | ۶ ثانیه |
   | تعداد گزینه در هر تلاش | ۳ |
+
+  هسته پیش از بازکردن شنوندهٔ SOCKS5 لبه را آزمایش می‌کند، پس حالت اسکن تعیین می‌کند این کار چقدر طول بکشد. یک پنجرهٔ ثابت — ۱۵ ثانیه در ۱.۰.۸ — Turbo را رد می‌کرد و هر موتور کندتر را در حالی که هنوز کار می‌کرد مرده اعلام می‌کرد.
 </details>
 
 ## 🎮 دو حالت عملکرد
@@ -254,17 +263,42 @@ WARP / MASQUE ─────────► اینترنت
 | مورد | جزئیات |
 |:--|:--|
 | رابط کاربری | پنجرهٔ بدون قاب که صفحهٔ WebView2 جاسازی‌شده آن را می‌کشد، با گوشه‌های گرد در سیستم‌عامل‌هایی که این را پشتیبانی می‌کنند؛ همان نوار مراحل، نمودار و خوانش‌های گوشی |
-| زبان و پوسته | فارسی و انگلیسی، روشن و تاریک |
-| نصاب | دو نصاب برای کاربر فعلی: ویندوز ۱۰ نسخه ۱۸۰۹+ و ویندوز ۱۱ نسخه ۲۲۰۰۰+؛ بدون درایور و بدون درخواست دسترسی مدیر در مسیر عادی نصب |
+| زبان و پوسته | فارسی و انگلیسی، روشن و تاریک، با پالت «aurora» نسخه ۱.۰.۹ |
+| معماری‌ها | x64، x86 و ARM64 — برنامه، هلپر تونل، هسته، ZIP پرتابل و نصاب برای هرکدام |
+| نصاب | نصاب برای کاربر فعلی؛ بدون درایور و بدون درخواست دسترسی مدیر در مسیر عادی نصب |
 | پرتابل | استخراج ZIP و اجرای `RIX.exe`؛ با وجود `portable.marker`، تنظیمات و داده‌ها در پوشهٔ `data\` کنار فایل اجرایی می‌مانند |
-| حداقل سیستم‌عامل | ویندوز ۱۰ نسخه ۱۸۰۹ (build 17763) برای بستهٔ ویندوز ۱۰؛ ویندوز ۱۱ (build 22000) برای بستهٔ ویندوز ۱۱؛ فقط x64 |
+| حداقل سیستم‌عامل | ویندوز ۱۰ نسخه ۱۸۰۹ (build 17763) یا جدیدتر |
 | WebView2 | نصاب و بستهٔ پرتابل، بوت‌استرپر مایکروسافت را برای سیستم‌هایی که آن را ندارند همراه دارند |
-| Psiphon | زنجیره ارتباطی آزمایشی (BETA) |
+| Psiphon | زنجیرهٔ خروج سایفون، هر ۲۴۹ کشور، قابل جست‌وجو |
+| تونل کامل | **فقط x64** — Wintun از طریق هلپر ارتقایافته؛ مسیر پیش‌فرض محدود به رابط، مسیرهای عبور و کیل‌سوییچی که در خطا بسته می‌ماند |
 
 > [!WARNING]
-> کلاینت فعلی ویندوز **پروکسی سیستمی مخصوص کاربر (WinINET)** را تنظیم می‌کند؛ این نسخه VPN تونلی سراسری مبتنی بر TUN نیست. Edge، Chrome، Office و برنامه‌هایی که از پروکسی ویندوز پیروی می‌کنند می‌توانند از آن استفاده کنند. برای Firefox باید پروکسی را دستی تنظیم کرد و بعضی برنامه‌ها که سوکت شبکه خودشان را باز می‌کنند ممکن است از پروکسی عبور نکنند. برای این برنامه‌ها می‌توان از SOCKS5 محلی استفاده کرد.
+> **حالت پروکسی** پروکسی سیستمی مخصوص کاربر (WinINET) را تنظیم می‌کند و تونل سراسری نیست: Edge، Chrome، Office و برنامه‌هایی که از پروکسی پیروی می‌کنند از آن استفاده می‌کنند، ولی Firefox و برنامه‌هایی که سوکت خودشان را باز می‌کنند ممکن است از آن عبور نکنند. **تونل کامل** کل دستگاه را پوشش می‌دهد، اما به همان یک درخواست دسترسی مدیر نیاز دارد که `RIX-Tunnel.exe` را بالا می‌آورد. هلپر تونل در این نسخه فقط x64 است: hev فقط بستهٔ win64 منتشر می‌کند، پس بسته‌های x86 و ARM64 در حالت پروکسی کار می‌کنند و رابط، تونل کامل را در دسترس‌نبودن نشان می‌دهد، نه اینکه حالتی باز کند که کار نمی‌کند.
+
+هلپر تونل کامل تنها بخشی است که با دسترسی مدیر اجرا می‌شود. آداپتور فیزیکی را پیش از ساخت تونل با `GetBestInterface` پیدا می‌کند، مسیر پیش‌فرض را فقط روی رابط تونل اضافه می‌کند، برای نقاط WARP، سرورهای DNS تنظیم‌شده و گیت‌وی فیزیکی مسیر عبور صریح با متریک پایین‌تر می‌گذارد و پیش از اعلام آمادگی تونل منتظر گرفتن آدرس توسط آداپتور می‌ماند. اگر ناگهانی خارج شود، آداپتورهای فیزیکی را غیرفعال می‌کند تا دستگاه نیمه‌مسیریابی نماند؛ اجرای بعدی دوباره فعالشان می‌کند.
 
 RIX پیش از تغییر پروکسی، مقادیر قبلی را ذخیره می‌کند تا در صورت توقف ناگهانی قابل بازیابی باشند. فرایند هسته نیز با Windows Job Object مدیریت می‌شود تا فرایندهای فرزند همراه برنامه بسته شوند.
+
+## 🍎 مک · نوار منو
+
+| مورد | جزئیات |
+|:--|:--|
+| معماری‌ها | Apple silicon (`arm64`) و Intel (`x86_64`) |
+| حداقل مک | ۱۱ |
+| شکل | آیتم نوار منو؛ بدون آیکون در Dock و بدون پنجره |
+| انتقال | هسته روی `127.0.0.1:1819` (SOCKS5) و `1820` (HTTP) |
+| پروکسی سیستم | اختیاری، با `networksetup` و همان درخواست استاندارد دسترسی مدیر تنظیم و پاک می‌شود |
+| تونل کامل | **ارائه نمی‌شود.** مسیر utun در hev به Network Extension یا دسترسی root هنگام اجرا نیاز دارد؛ این نسخه پروکسی را ارائه می‌کند و همان را صادقانه می‌گوید |
+| امضا | ad-hoc و بدون notarisation؛ نسخهٔ دانلودشده پیام «توسعه‌دهنده ناشناس» را نشان می‌دهد |
+
+## 📱 iOS · اسکلت
+
+درخت سورس iOS فقط وقتی ساخته می‌شود که مواد امضای اپل تنظیم شده باشند
+(`APPLE_TEAM_ID`، `APPLE_CERT_P12_B64`، `APPLE_CERT_PASSWORD`،
+`APPLE_PROVISION_PROFILE_B64`). بدون این کلیدها، ورکفلوی انتشار آن کار را رد
+می‌کند و در خلاصه می‌نویسد، تا `.ipa` بدون امضا منتشر نشود که iOS نصبش نکند.
+اسکلت از `NEPacketTunnelProvider` با همان هسته و همان پل hev اندروید استفاده
+می‌کند؛ چیزی که برای انتشار لازم دارد حساب توسعه‌دهندهٔ اپل است، نه کد بیشتر.
 
 ## 🧪 شناسنامه فنی
 
@@ -273,39 +307,57 @@ RIX پیش از تغییر پروکسی، مقادیر قبلی را ذخیره 
 | رابط اندروید | Kotlin · Jetpack Compose · Material 3 |
 | هسته Native | هسته بالادستی Aether مبتنی بر Rust |
 | تونل اندروید | `VpnService` + موتور `hev` tun2socks + SOCKS5 محلی |
-| کلاینت ویندوز | برنامه دسکتاپ .NET |
+| کلاینت ویندوز | .NET 8 خودکفا با رابط WebView2 |
 | حداقل اندروید | Android 7.0 · API 24 |
-| معماری‌های APK انتشار | `armeabi-v7a` · `arm64-v8a` · Universal (هر دو) |
-| حداقل ویندوز | ویندوز ۱۰ نسخه ۱۸۰۹ (build 17763) یا ویندوز ۱۱ (build 22000) · x64 |
+| معماری‌های APK انتشار | `armeabi-v7a` · `arm64-v8a` · `x86_64` · Universal (هر دو ARM) |
+| معماری‌های ویندوز | x64 · x86 · ARM64 |
+| حداقل ویندوز | ویندوز ۱۰ نسخه ۱۸۰۹ (build 17763) یا جدیدتر |
+| معماری‌های مک | `arm64` · `x86_64` |
+| حداقل مک | مک ۱۱ |
+| به‌روزرسانی | بررسی نسخهٔ برنامه و هسته در همین مخزن، با تأیید هش |
 | مجوز | AGPL-3.0-only |
 
 ## 🛠️ کارگاه ساخت
 
-هسته Native اندروید در CI ساخته می‌شود؛ چون وابستگی‌هایی مانند BoringSSL، quiche و boringtun باید با Android NDK به‌صورت Cross-Compile کامپایل شوند.
+همه‌چیز با یک ورکفلو ساخته می‌شود: `.github/workflows/release.yml`. اول کامپایل Kotlin و تست‌های واحد اجرا می‌شوند، بعد هستهٔ Native و بستهٔ هر معماری موازی ساخته می‌شوند و انتشار فقط بعد از موفقیت همهٔ معماری‌ها انجام می‌شود.
 
 ```bash
-# ساخت و اعتبارسنجی انتشار چندسکویی بدون انتشار عمومی
-gh workflow run multi-platform-release.yml -f release_tag=v1.0.8 -f publish=false
+# ساخت همه‌چیز و انتشار v1.0.9
+gh workflow run release.yml -f release_tag=v1.0.9 -f publish=true
 
-# برای کار فقط روی اندروید، ورکفلوی موجود هنوز فهرست ABI دلخواه را می‌سازد
-gh workflow run android-rix.yml -f abis=arm64-v8a,armeabi-v7a
+# ساخت همه‌چیز بدون انتشار (آرتیفکت‌ها روی اجرا می‌مانند)
+gh workflow run release.yml -f release_tag=v1.0.9 -f publish=false
 ```
 
-اگر کتابخانه‌های Native از قبل در مسیر محلی موجود باشند:
+| کار | رانر | خروجی |
+|:--|:--|:--|
+| `android-check` | لینوکس | کامپایل Kotlin و تست‌های واحد |
+| `android-native` | لینوکس | `libaether.so` و `libhev-socks5-tunnel.so` برای هر ABI (ARMv7، ARM64، x86_64) |
+| `android-apk` | لینوکس | چهار APK امضاشده، با بررسی ABI توسط `apksigner` |
+| `windows` | ویندوز | برنامه + هلپر + هسته برای هر RID، ZIP پرتابل و نصاب، با بررسی PE |
+| `macos` | مک | `RIX.app` برای هر معماری، فشرده‌شده |
+| `ios` | مک | فقط وقتی کلیدهای امضای اپل موجود باشند |
+| `release` | لینوکس | تغییر نام، هش، ساخت یا به‌روزرسانی انتشار |
+
+ساخت محلی اندروید، وقتی کتابخانه‌های Native از قبل موجود باشند:
 
 ```bash
 gradle :app:assembleRelease -PrixAbis=armeabi-v7a,arm64-v8a
 ```
 
-مراحل اصلی ساخت ویندوز:
+ویندوز، هر بار یک معماری:
 
 ```powershell
-dotnet publish windows/src/Rix.Windows.csproj -c Release -o windows/publish
-ISCC.exe /DOutputBaseFilename=RIX-AETHER-Windows-10-Desktop-Setup /DMinWindows=10.0.17763 windows\installer\Rix.iss
-ISCC.exe /DOutputBaseFilename=RIX-AETHER-Windows-11-Desktop-Setup /DMinWindows=10.0.22000 windows\installer\Rix.iss
+./windows/scripts/build.ps1 -Runtime win-x64 -Version 1.0.9 -CoreDir core-win-x64 -Installer
 ```
 
-برای جزئیات کامل، [ورکفلوی انتشار چندسکویی](.github/workflows/multi-platform-release.yml)، [ورکفلوی اندروید](.github/workflows/android-rix.yml) و [ورکفلوی ویندوز](.github/workflows/windows-rix.yml) را ببینید.
+مک:
+
+```bash
+./macos/build.sh core-arm64 - dist/arm64 arm64
+```
+
+ورکفلو مرجع نسخه‌ها، کامیت پین‌شدهٔ Aether (`v2.4.0`، `d58f9d56…`) و hev (`2.19.3`) است.
 
 ## 🧯 پشتیبانی مأموریت
 
@@ -336,11 +388,13 @@ VPN ناگزیر ترافیک را به نقطه پایانی بالادستی �
 
 ```text
 RIX-AETHER/
-├── .github/workflows/       انتشار چندسکویی + CI اندروید و ویندوز
+├── .github/workflows/       یک ورکفلوی انتشار: اندروید، ویندوز، مک، iOS
 ├── app/src/main/cpp/        پل JNI و فایل‌های ساخت Native
 ├── app/src/main/java/       برنامه Kotlin، هسته، سرویس‌ها و رابط کاربری
-├── docs/                    تصاویر و نمودارهای README
-├── windows/                 کلاینت دسکتاپ و نصاب ویندوز
+├── docs/                    تصاویر، نمودارها و یادداشت‌های انتشار
+├── ios/                     اسکلت iOS (وابسته به امضای اپل)
+├── macos/                   کلاینت نوار منو و سازندهٔ بسته
+├── windows/                 کلاینت دسکتاپ، هلپر تونل و نصاب ویندوز
 ├── LICENSE                  مجوز AGPL-3.0-only
 ├── NOTICE                   اطلاعیهٔ انتساب و نام‌های تجاری
 ├── SECURITY.md              کلید امضای افشاشده و اقدام‌های انجام‌شده
@@ -352,7 +406,7 @@ RIX-AETHER/
 ## 🤝 اعتبارها، مجوز و نام‌گذاری
 
 - **توسعه‌دهنده:** [REZA-RIX](https://github.com/rix-reza)
-- **مخزن کد:** [RIX-REZA / RIX-AETHER](https://github.com/RIX-REZA/RIX-AETHER)
+- **مخزن کد:** [RIX-REZA / aether-private](https://github.com/RIX-REZA/aether-private)
 - **Aether:** هسته بالادستی Rust برای WARP / MASQUE از [CluvexStudio](https://github.com/CluvexStudio/Aether).
 - **hev-socks5-tunnel:** پل فضای کاربر برای اتصال TUN به SOCKS5.
 - **Cloudflare WARP:** سرویس شبکه‌ای که اجزای بالادستی با آن ارتباط دارند.
@@ -366,7 +420,7 @@ RIX یک اثر مشتق‌شده است و تحت مجوز **AGPL-3.0-only** م
 <div align="center">
   <strong>RIX-AETHER // ساخته‌شده توسط REZA-RIX</strong><br>
   <sub>برای شبکه‌هایی ساخته شده که به‌سختی کار می‌کنند.</sub><br><br>
-  <a href="https://github.com/RIX-REZA/RIX-AETHER/stargazers">⭐ به پروژه ستاره بدهید</a> ·
-  <a href="https://github.com/RIX-REZA/RIX-AETHER/issues">🐛 گزارش مشکل</a> ·
-  <a href="https://github.com/RIX-REZA/RIX-AETHER/releases">🚀 مشاهده انتشارها</a>
+  <a href="https://github.com/RIX-REZA/aether-private/stargazers">⭐ به پروژه ستاره بدهید</a> ·
+  <a href="https://github.com/RIX-REZA/aether-private/issues">🐛 گزارش مشکل</a> ·
+  <a href="https://github.com/RIX-REZA/aether-private/releases">🚀 مشاهده انتشارها</a>
 </div>

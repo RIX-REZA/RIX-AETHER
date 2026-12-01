@@ -444,7 +444,10 @@ fun PowerOrb(
             modifier = Modifier
                 .size(150.dp)
                 .clip(CircleShape)
-                .background(Brush.verticalGradient(listOf(deep, RixColors.Surface)))
+                // A two-stop diagonal rather than a fill: the orb is the one
+                // large surface on the home screen, and a gradient makes it
+                // read as lit from the top-left instead of painted on.
+                .background(Brush.linearGradient(listOf(deep, accent)))
                 .border(1.5.dp, accent.copy(alpha = 0.75f), CircleShape)
                 // Enabled wherever a press means something. It used to be
                 // `enabled = !busy`, which is the whole reason a second tap
@@ -461,13 +464,13 @@ fun PowerOrb(
                 Icon(
                     imageVector = glyph,
                     contentDescription = null,
-                    tint = accent,
+                    tint = RixColors.OnAccent,
                     modifier = Modifier.size(40.dp)
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = label,
-                    color = RixColors.Text,
+                    color = RixColors.OnAccent,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.SemiBold
                 )

@@ -9,22 +9,24 @@
    drawn that the host did not report. */
 
 :root {
-  --bg: #08090f;
-  --bg-soft: #0f111a;
-  --raise: #141724;
+  /* 1.0.9 "aurora": the same console shape with a colder base and an
+     azure-to-indigo accent, matching the Android skin of the same release. */
+  --bg: #05070f;
+  --bg-soft: #090d18;
+  --raise: #0e1424;
   --surface: rgba(255, 255, 255, .04);
   --surface-2: rgba(255, 255, 255, .07);
-  --line: rgba(255, 255, 255, .08);
-  --line-strong: rgba(255, 255, 255, .17);
-  --text: #eceef6;
-  --muted: #8d93a8;
-  --faint: #5d6376;
-  --accent: #14b8a6;
-  --accent-2: #5eead4;
-  --accent-soft: rgba(20, 184, 166, .15);
-  --accent-line: rgba(20, 184, 166, .42);
-  --cyan: #22d3ee;
-  --cyan-soft: rgba(34, 211, 238, .15);
+  --line: rgba(148, 178, 235, .12);
+  --line-strong: rgba(148, 178, 235, .24);
+  --text: #edf3ff;
+  --muted: #8c9ab8;
+  --faint: #5b6884;
+  --accent: #53a6ff;
+  --accent-2: #7ad8ff;
+  --accent-soft: rgba(83, 166, 255, .16);
+  --accent-line: rgba(83, 166, 255, .45);
+  --cyan: #7ad8ff;
+  --cyan-soft: rgba(122, 216, 255, .15);
   --ok: #34d399;
   --ok-soft: rgba(52, 211, 153, .14);
   --warn: #fbbf24;
@@ -37,22 +39,22 @@
 }
 
 :root[data-theme="light"] {
-  --bg: #eef0f7;
+  --bg: #f2f6fc;
   --bg-soft: #ffffff;
   --raise: #ffffff;
-  --surface: rgba(16, 18, 32, .025);
-  --surface-2: rgba(16, 18, 32, .055);
-  --line: rgba(16, 18, 32, .1);
-  --line-strong: rgba(16, 18, 32, .2);
-  --text: #12141f;
-  --muted: #666d84;
-  --faint: #98a0b5;
-  --accent: #0d9488;
-  --accent-2: #14b8a6;
-  --accent-soft: rgba(13, 148, 136, .1);
-  --accent-line: rgba(13, 148, 136, .35);
-  --cyan: #0693ad;
-  --cyan-soft: rgba(6, 147, 173, .1);
+  --surface: rgba(16, 26, 46, .025);
+  --surface-2: rgba(16, 26, 46, .055);
+  --line: rgba(16, 26, 46, .11);
+  --line-strong: rgba(16, 26, 46, .22);
+  --text: #101a2e;
+  --muted: #5e6c86;
+  --faint: #98a4ba;
+  --accent: #1d6fe8;
+  --accent-2: #4fa8ff;
+  --accent-soft: rgba(29, 111, 232, .1);
+  --accent-line: rgba(29, 111, 232, .38);
+  --cyan: #0f86c9;
+  --cyan-soft: rgba(15, 134, 201, .1);
   --ok: #0f9d63;
   --ok-soft: rgba(15, 157, 99, .12);
   --warn: #b7791f;
@@ -863,6 +865,34 @@ textarea {
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* The sentence under a chip row that explains what the selected value means. */
+.chip-hint {
+  display: none;
+  margin-top: 7px;
+  font-size: 11.5px;
+  line-height: 1.75;
+  color: var(--muted);
+}
+
+.chip-hint.on { display: block; }
+
+/* The full country list. It sits above the chip row and above the
+   two-letter box, so the common exits stay one click away and the rest
+   are one keystroke away. */
+.region-select {
+  width: 100%;
+  max-width: 340px;
+  font-size: 12px;
+  padding: 7px 10px;
+  margin-bottom: 8px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--panel-2);
+  color: var(--text);
+}
+
+.region-select:focus { outline: none; border-color: var(--accent-line); }
+
 .chip {
   font-size: 12px;
   padding: 5px 12px;
@@ -936,7 +966,6 @@ html[dir="rtl"] .switch.on::after { transform: translateX(-18px); }
   letter-spacing: .02em;
 }
 
-.pill.beta { background: rgba(251, 191, 36, .15); color: var(--warn); }
 .pill.ok { background: var(--ok-soft); color: var(--ok); }
 .pill.off { background: var(--surface-2); color: var(--faint); }
 
@@ -1390,4 +1419,26 @@ html[dir="rtl"] .switch.on::after { transform: translateX(-18px); }
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+
+/* The core-update control in the About card. A small button that changes its
+   own label is the whole interaction: check, then install. */
+button.mini {
+  font-size: 11.5px;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  color: var(--text);
+  background: var(--panel-2);
+  transition: border-color .14s, background .14s;
+}
+
+button.mini:hover { border-color: var(--accent-line); }
+button.mini:disabled { opacity: .55; cursor: default; }
+
+.core-state {
+  font-family: Consolas, "Cascadia Mono", monospace;
+  font-size: 11px;
+  color: var(--muted);
+  margin-inline-start: 8px;
 }

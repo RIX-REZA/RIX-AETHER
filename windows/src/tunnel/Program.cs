@@ -61,15 +61,30 @@ internal static class Program
             cancelled = true;
         };
 
+        var engaged = false;
         while (!cancelled)
         {
             if (!string.IsNullOrEmpty(stopFile) && File.Exists(stopFile))
                 break;
+
+            // hev exiting on its own means the tunnel is gone while the user
+            // still expects one. With the kill switch armed, disable the
+            // physical adapters until the next start rather than letting every
+            // packet fall back to the unprotected link.
+            if (!tunnel.IsRunning && tunnel.KillSwitchEngaged)
+            {
+                tunnel.EngageKillSwitch();
+                engaged = true;
+                try { File.WriteAllText(status, "blocked " + DateTime.UtcNow.ToString("u")); } catch { }
+                break;
+            }
             Thread.Sleep(400);
         }
 
         Log("tunnel: stopping");
         tunnel.Stop();
+        if (engaged)
+            Log("tunnel: kill switch left the physical adapters off; the next start restores them");
         SafeDelete(status);
         if (!string.IsNullOrEmpty(stopFile))
         {

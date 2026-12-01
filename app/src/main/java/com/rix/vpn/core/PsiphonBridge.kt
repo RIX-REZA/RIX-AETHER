@@ -16,7 +16,7 @@ import java.net.InetSocketAddress
 import java.net.Socket
 
 /**
- * Psiphon, as the last hop of the tunnel. BETA.
+ * Psiphon, as the last hop of the tunnel.
  *
  * The shape of the chain is `transport → Psiphon`: the core is started exactly
  * as it always is and serves its own socks5 listener, and Psiphon is told to

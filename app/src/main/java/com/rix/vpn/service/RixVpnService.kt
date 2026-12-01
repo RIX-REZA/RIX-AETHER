@@ -13,10 +13,12 @@ import androidx.core.content.ContextCompat
 import com.rix.vpn.MainActivity
 import com.rix.vpn.R
 import com.rix.vpn.RixApp
+import com.rix.vpn.core.CloudflareIpManager
 import com.rix.vpn.core.PsiphonBridge
 import com.rix.vpn.core.RixMode
 import com.rix.vpn.core.RixOptions
 import com.rix.vpn.core.RixRuntime
+import com.rix.vpn.core.Transport
 import com.rix.vpn.core.TunnelProbe
 import com.rix.vpn.data.LogBus
 import com.rix.vpn.data.l10n
@@ -84,7 +86,10 @@ class RixVpnService : VpnService() {
 
             ACTION_START -> {
                 val raw = intent.getStringExtra(EXTRA_OPTIONS)
-                val options = RixOptions.fromJson(raw)
+                val requested = RixOptions.fromJson(raw)
+                val tuned = com.rix.vpn.core.CarrierProfile.apply(this, requested)
+                tuned.notes.forEach { LogBus.i("vpn", it) }
+                val options = tuned.options
                 startForegroundSafely(l10n(R.string.notif_starting))
                 if (worker?.isActive == true) {
                     LogBus.i("vpn", "already starting or running; ignoring duplicate start")
@@ -156,16 +161,32 @@ class RixVpnService : VpnService() {
                 // same port and nothing here changes.
                 val upstreamPort = candidate.corePort
                 val listening = try {
-                    // No peer is injected. The core picks and probes its
-                    // own edge; a forced peer makes it skip its own probe and
-                    // then fail the tunnel's verify, which is exactly how a
-                    // connection ends up "not working". The scanner stays a
-                    // measurement of the best edge on screen, and a peer the
-                    // user pins in settings is still honoured upstream.
+                    // The first attempt always uses the core's own path: a
+                    // forced peer makes it skip its probe, and a wrong guess
+                    // would turn the fastest attempt into a failed one. On a
+                    // retry, however, the core has already failed on its own
+                    // path, so the scanner's verified WARP edge is exactly the
+                    // extra candidate the fallback chain was missing. Only
+                    // MASQUE uses these endpoints; WireGuard has its own ports.
+                    val scannedPeer = if (index > 0 && !candidate.psiphon &&
+                        candidate.peer.isBlank() &&
+                        (candidate.transport == Transport.MASQUE_H2 ||
+                            candidate.transport == Transport.MASQUE_H3)
+                    ) {
+                        CloudflareIpManager.peekCachedBest()
+                            ?.takeIf { it.isReachable }
+                            ?.let { "${it.ip}:443" }
+                    } else {
+                        null
+                    }
+                    if (scannedPeer != null) {
+                        LogBus.i("${if (this is RixVpnService) "vpn" else "proxy"}", "using scanned edge $scannedPeer after the core's own path failed")
+                    }
                     val coreOptions = candidate.forCore()
+                        .let { if (scannedPeer != null) it.copy(peer = scannedPeer) else it }
                     RixRuntime.startCore(this, coreOptions)
                     LogBus.i("vpn", "${candidate.transport.label}: core started, waiting for SOCKS5 on $upstreamPort")
-                    RixRuntime.awaitSocks(upstreamPort, timeoutMs = CORE_LISTEN_MS)
+                    RixRuntime.awaitSocks(upstreamPort, timeoutMs = candidate.listenBudgetMs)
                 } catch (c: CancellationException) {
                     // The wait was cancelled, so the core did not answer in
                     // time -- it did not answer wrongly. Reporting it as this
@@ -246,10 +267,12 @@ class RixVpnService : VpnService() {
                 // come back it has to fetch a server list through the tunnel and
                 // handshake with one of its servers. A 20 s budget would call a
                 // working chain dead while it was still connecting.
+                // The mode sets a floor: Ironclad proves every candidate with
+                // a real request, so a 20-second probe would report a working
+                // engine as dead. Psiphon keeps its own, larger budget.
                 val probeBudget = when {
                     candidate.psiphon -> PSIPHON_PROBE_MS
-                    index == 0 -> FIRST_PROBE_MS
-                    else -> NEXT_PROBE_MS
+                    else -> maxOf(candidate.probeBudgetMs, if (index == 0) FIRST_PROBE_MS else NEXT_PROBE_MS)
                 }
                 val result = RixRuntime.awaitTunnel(candidate.bindPort, timeoutMs = probeBudget) { attempt ->
                     if (attempt > 1 && session.get() == mine) {
@@ -660,9 +683,6 @@ class RixVpnService : VpnService() {
 
         /** True while an instance exists with an established TUN. */
         fun isUp(): Boolean = instance?.tun != null
-
-        /** How long the core gets to open its SOCKS5 port, per transport. */
-        private const val CORE_LISTEN_MS = 15_000L
 
         /**
          * Probe budgets per transport. The first candidate is the user's own

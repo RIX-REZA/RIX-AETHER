@@ -1,0 +1,720 @@
+name: RIX Release
+
+# One pipeline, every architecture, one release.
+#
+#   Android  armv7 · arm64 · x86_64 · universal (signed release APKs)
+#   Windows  x64 · x86 · ARM64 (portable ZIP + desktop installer each)
+#   macOS    arm64 · x64 (menu-bar app with the core inside)
+#   cores    libaether-<abi>.so and aether-windows-<arch>.exe, for the in-app
+#            core updater, each with a .sha256 sidecar
+#
+# The release job publishes v1.0.9 in this repository. Nothing here pushes to
+# the public repository, and nothing here tags or edits another release.
+#
+# Trigger it by hand (Actions → RIX Release → Run workflow) or by pushing a tag
+# that starts with v1.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Release tag to create or update"
+        required: true
+        default: "v1.0.9"
+      publish:
+        description: "Publish the release (off = build only)"
+        type: boolean
+        required: true
+        default: true
+  push:
+    tags: ["v1.*"]
+
+permissions:
+  contents: write
+
+env:
+  VERSION: "1.0.9"
+  AETHER_REPO: https://github.com/CluvexStudio/Aether
+  AETHER_TAG: v2.4.0
+  AETHER_COMMIT: d58f9d568083129ce2c767c85054021eb3ee6a38
+  HEV_TAG: "2.19.3"
+  NDK_VERSION: "26.1.10909125"
+  DOTNET_VERSION: "8.0.x"
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+jobs:
+  # ================================================================ android
+
+  android-check:
+    name: Android compile + unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+
+          SDKMGR="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMGR" ] || SDKMGR=$(ls -d "${ANDROID_HOME}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          [ -x "$SDKMGR" ] || SDKMGR=$(command -v sdkmanager)
+
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" \
+                    "cmake;3.22.1" "ndk;${NDK_VERSION}" >/dev/null
+
+      - name: Refuse committed signing material
+        run: |
+          set -euo pipefail
+          found=$(git ls-files -- '*.p12' '*.jks' '*.keystore' 'keystore/**' || true)
+          if [ -n "$found" ]; then
+            echo "::error::Signing material is tracked in git:"; echo "$found"; exit 1
+          fi
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Compile Kotlin
+        run: gradle :app:compileDebugKotlin -PrixAbis=arm64-v8a --no-daemon --stacktrace
+
+      - name: Unit tests
+        run: gradle :app:testDebugUnitTest -PrixAbis=arm64-v8a --no-daemon --stacktrace
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: rix-unit-tests
+          path: app/build/reports/tests/testDebugUnitTest
+          if-no-files-found: ignore
+
+  android-native:
+    name: Android native (${{ matrix.abi }})
+    needs: android-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: arm64-v8a
+            rust: aarch64-linux-android
+          - abi: armeabi-v7a
+            rust: armv7-linux-androideabi
+          - abi: x86_64
+            rust: x86_64-linux-android
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.rust }}
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.22"
+
+      - name: Install CMake, Ninja and Perl
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ninja-build cmake perl
+
+      - id: ndk
+        uses: nttld/setup-ndk@v1
+        with:
+          ndk-version: r26d
+
+      - name: Install cargo-ndk
+        run: cargo install cargo-ndk --locked
+
+      - name: Fetch Aether
+        run: |
+          git clone --depth 1 --branch "${AETHER_TAG}" "${AETHER_REPO}" aether-src
+          head=$(git -C aether-src rev-parse HEAD)
+          echo "aether $head"
+          test "$head" = "${AETHER_COMMIT}" || {
+            echo "::error::Aether is at $head, expected ${AETHER_COMMIT}"; exit 1; }
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: "aether-src/aether -> target"
+          key: ${{ matrix.abi }}
+
+      - name: Build libaether.so
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
+        run: |
+          set -euo pipefail
+          under=$(echo "${{ matrix.rust }}" | tr '-' '_')
+          export "BORING_BSSL_RUST_CPPLIB_${under}=static:-bundle=c++"
+          cd aether-src/aether
+          cargo ndk -t ${{ matrix.abi }} --platform 24 build --release --lib
+          so="target/${{ matrix.rust }}/release/libaether.so"
+          ls -lh "$so"
+          mkdir -p "$GITHUB_WORKSPACE/app/src/main/jniLibs/${{ matrix.abi }}"
+          cp "$so" "$GITHUB_WORKSPACE/app/src/main/jniLibs/${{ matrix.abi }}/"
+
+      - name: Fetch hev-socks5-tunnel
+        run: |
+          curl -sSL -o hev.tar.xz \
+            "https://github.com/heiher/hev-socks5-tunnel/releases/download/${HEV_TAG}/hev-socks5-tunnel-${HEV_TAG}.tar.xz"
+          tar -xJf hev.tar.xz
+          mv "hev-socks5-tunnel-${HEV_TAG}" hev-src
+
+      - name: Build libhev-socks5-tunnel.so
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          set -euo pipefail
+          cd hev-src
+          "$ANDROID_NDK_HOME/ndk-build" \
+            NDK_PROJECT_PATH=. APP_BUILD_SCRIPT=Android.mk \
+            NDK_APPLICATION_MK=Application.mk \
+            APP_ABI=${{ matrix.abi }} APP_PLATFORM=android-24 -j"$(nproc)"
+          cp "libs/${{ matrix.abi }}/libhev-socks5-tunnel.so" \
+             "$GITHUB_WORKSPACE/app/src/main/jniLibs/${{ matrix.abi }}/"
+
+      - name: Upload native libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: rix-native-${{ matrix.abi }}
+          path: app/src/main/jniLibs/${{ matrix.abi }}/*.so
+          if-no-files-found: error
+
+  android-apk:
+    name: Android APKs
+    needs: android-native
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install Android SDK packages
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          export ANDROID_SDK_ROOT="$ANDROID_HOME"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          SDKMGR="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKMGR" ] || SDKMGR=$(ls -d "${ANDROID_HOME}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
+          [ -x "$SDKMGR" ] || SDKMGR=$(command -v sdkmanager)
+          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
+          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" \
+                    "cmake;3.22.1" "ndk;${NDK_VERSION}" >/dev/null
+
+      - name: Collect native libraries
+        uses: actions/download-artifact@v4
+        with:
+          pattern: rix-native-*
+          path: _native
+
+      - name: Place libraries into jniLibs
+        run: |
+          set -euo pipefail
+          for dir in _native/rix-native-*; do
+            abi="${dir##*rix-native-}"
+            mkdir -p "app/src/main/jniLibs/${abi}"
+            cp "${dir}"/*.so "app/src/main/jniLibs/${abi}/"
+            echo "collected ${abi}: $(ls "${dir}" | tr '\n' ' ')"
+          done
+
+      - name: Restore the signing key
+        env:
+          RIX_KEYSTORE_SECRET: ${{ secrets.RIX_KEYSTORE_B64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RIX_KEYSTORE_SECRET:-}" ]; then
+            echo "::error::secrets.RIX_KEYSTORE_B64 is not set; a release APK must be signed."
+            exit 1
+          fi
+          mkdir -p keystore
+          printf '%s' "$RIX_KEYSTORE_SECRET" | base64 -d > keystore/rix.p12
+          chmod 600 keystore/rix.p12
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      - name: Build the APKs
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          build() {
+            local abis="$1" out="$2"
+            gradle clean :app:assembleRelease -PrixAbis="$abis" --no-daemon --stacktrace
+            cp app/build/outputs/apk/release/app-release.apk "dist/$out"
+          }
+          build "armeabi-v7a"               "RIX-AETHER-Android-ARMv7.apk"
+          build "arm64-v8a"                 "RIX-AETHER-Android-ARM64.apk"
+          build "x86_64"                    "RIX-AETHER-Android-x86_64.apk"
+          build "armeabi-v7a,arm64-v8a"     "RIX-AETHER-Android-Universal.apk"
+
+      - name: Verify ABI contents and signatures
+        run: |
+          set -euo pipefail
+          apksigner=$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort | tail -1)
+          check() {
+            local apk="$1" expected="$2"
+            local actual
+            actual=$(unzip -l "$apk" | awk '/lib\/.*\.so$/ {split($4,p,"/"); print p[2]}' | sort -u | paste -sd, -)
+            test "$actual" = "$expected" || { echo "ABI mismatch in $apk: $actual"; exit 1; }
+            for need in libaether.so libhev-socks5-tunnel.so librixjni.so; do
+              unzip -l "$apk" | grep -q "$need" || { echo "missing $need in $apk"; exit 1; }
+            done
+            "$apksigner" verify --print-certs "$apk" | head -4
+          }
+          check dist/RIX-AETHER-Android-ARMv7.apk "armeabi-v7a"
+          check dist/RIX-AETHER-Android-ARM64.apk "arm64-v8a"
+          check dist/RIX-AETHER-Android-x86_64.apk "x86_64"
+          check dist/RIX-AETHER-Android-Universal.apk "arm64-v8a,armeabi-v7a"
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: rix-android
+          path: dist/*.apk
+          if-no-files-found: error
+
+  # ================================================================ windows
+
+  windows-tests:
+    name: Windows unit tests
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet test windows/tests/Rix.Tests/Rix.Tests.csproj -c Release --nologo
+
+  windows:
+    name: Windows ${{ matrix.arch }}
+    needs: windows-tests
+    runs-on: windows-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - rid: win-x64
+            arch: x64
+            target: x86_64-pc-windows-msvc
+            pe: 0x8664
+          - rid: win-x86
+            arch: x86
+            target: i686-pc-windows-msvc
+            pe: 0x014c
+          - rid: win-arm64
+            arch: ARM64
+            target: aarch64-pc-windows-msvc
+            pe: 0xAA64
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Install the Rust target
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add ${{ matrix.target }}
+
+      - name: Build the Aether core
+        shell: pwsh
+        env:
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
+        run: |
+          $ErrorActionPreference = "Stop"
+          git clone --depth 1 --branch $env:AETHER_TAG https://github.com/CluvexStudio/Aether.git aether-src
+          $head = (git -C aether-src rev-parse HEAD).Trim()
+          if ($head -ne $env:AETHER_COMMIT) { throw "Aether is at $head, expected $env:AETHER_COMMIT" }
+          cargo build --release --target ${{ matrix.target }} `
+            --manifest-path aether-src/aether/Cargo.toml --target-dir aether-src/target
+          if ($LASTEXITCODE -ne 0) { throw "Aether build failed for ${{ matrix.rid }}" }
+          New-Item -ItemType Directory -Force "core-${{ matrix.rid }}" | Out-Null
+          Copy-Item "aether-src/target/${{ matrix.target }}/release/aether.exe" "core-${{ matrix.rid }}/aether.exe"
+          $hash = (Get-FileHash "core-${{ matrix.rid }}/aether.exe" -Algorithm SHA256).Hash.ToLower()
+          Set-Content "core-${{ matrix.rid }}/aether.sha256" $hash -NoNewline
+          Write-Host "core sha256: $hash"
+
+      - name: Add the Psiphon client (x64 only)
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://github.com/CluvexStudio/Aether/releases/download/$env:AETHER_TAG/aether-windows-x86_64.zip"
+          Invoke-WebRequest -Uri $url -OutFile aether-win.zip
+          Expand-Archive aether-win.zip -DestinationPath aether-win -Force
+          Copy-Item aether-win/pt "core-${{ matrix.rid }}/pt" -Recurse -Force
+          Copy-Item aether-win/LICENSES "core-${{ matrix.rid }}/LICENSES" -Recurse -Force
+
+      - name: Add the Full Tunnel helper (x64 only)
+        if: matrix.rid == 'win-x64'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          # hev publishes a win64 build only. The other architectures still
+          # build and run; the UI reports Full Tunnel as unavailable there
+          # instead of opening a mode that cannot work.
+          $hevSha = "a9209ad121a3f636f814b0bb899b6464d3ec201eabbb3a82f2aa486e32879ba7"
+          Invoke-WebRequest -Uri "https://github.com/heiher/hev-socks5-tunnel/releases/download/$env:HEV_TAG/hev-socks5-tunnel-win64.zip" -OutFile hev.zip
+          $actual = (Get-FileHash hev.zip -Algorithm SHA256).Hash.ToLower()
+          if ($actual -ne $hevSha) { throw "hev archive is $actual, expected $hevSha" }
+          Expand-Archive hev.zip -DestinationPath hev -Force
+          Copy-Item "hev/hev-socks5-tunnel/hev-socks5-tunnel.exe" "core-${{ matrix.rid }}/hev-socks5-tunnel.exe"
+          Copy-Item "hev/hev-socks5-tunnel/wintun.dll" "core-${{ matrix.rid }}/wintun.dll"
+          Copy-Item "hev/hev-socks5-tunnel/msys-2.0.dll" "core-${{ matrix.rid }}/msys-2.0.dll"
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the app, helper, portable ZIP and installer
+        shell: pwsh
+        run: |
+          ./windows/scripts/build.ps1 `
+            -Runtime ${{ matrix.rid }} -Version $env:VERSION `
+            -Edition 10 -CoreDir "core-${{ matrix.rid }}" -Installer
+
+      - name: Verify the PE architecture
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          function Get-PEMachine([string]$Path) {
+            $fs = [IO.File]::OpenRead((Resolve-Path $Path))
+            try {
+              $br = New-Object IO.BinaryReader($fs)
+              $fs.Position = 0x3C
+              $pe = $br.ReadInt32()
+              $fs.Position = $pe + 4
+              return $br.ReadUInt16()
+            } finally { $fs.Dispose() }
+          }
+          $raw = "${{ matrix.pe }}"
+          $expected = if ($raw.StartsWith("0x", "OrdinalIgnoreCase")) {
+            [Convert]::ToInt32($raw.Substring(2), 16)
+          } else { [int]$raw }
+          foreach ($file in @(
+            "windows/publish/${{ matrix.rid }}/RIX.exe",
+            "windows/publish/${{ matrix.rid }}/core/RIX-Tunnel.exe",
+            "windows/publish/${{ matrix.rid }}/core/aether.exe")) {
+            $machine = Get-PEMachine $file
+            if ($machine -ne $expected) {
+              throw "$file is 0x$($machine.ToString('X4')), expected 0x$($expected.ToString('X4'))"
+            }
+          }
+
+      - name: Self-check the published app
+        if: matrix.rid != 'win-arm64'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dir = "windows/publish/${{ matrix.rid }}"
+          $p = Start-Process -FilePath (Resolve-Path "$dir/RIX.exe") -ArgumentList "--selfcheck" `
+               -WorkingDirectory (Resolve-Path $dir) -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            if (Test-Path "$dir/selfcheck.txt") { Get-Content "$dir/selfcheck.txt" | Write-Host }
+            throw "selfcheck failed for ${{ matrix.rid }}: $($p.ExitCode)"
+          }
+
+      - name: Collect artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Get-ChildItem windows/dist -Filter "*${{ matrix.rid }}*" | Copy-Item -Destination dist/
+          Copy-Item "core-${{ matrix.rid }}/aether.exe" "dist/aether-windows-${{ matrix.arch }}.exe"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rix-windows-${{ matrix.arch }}
+          path: dist/*
+          if-no-files-found: error
+
+  # ================================================================== macos
+
+  macos:
+    name: macOS ${{ matrix.name }}
+    runs-on: macos-14
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: arm64
+            target: aarch64-apple-darwin
+            arch: arm64
+            upstream: aether-macos-arm64.tar.gz
+          - name: x64
+            target: x86_64-apple-darwin
+            arch: x86_64
+            upstream: aether-macos-x86_64.tar.gz
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install the Rust target and build tools
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup target add ${{ matrix.target }}
+          brew install go cmake
+
+      - name: Build the Aether core
+        env:
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
+        run: |
+          set -euo pipefail
+          git clone --depth 1 --branch "${AETHER_TAG}" https://github.com/CluvexStudio/Aether.git aether-src
+          head=$(git -C aether-src rev-parse HEAD)
+          test "$head" = "${AETHER_COMMIT}" || {
+            echo "::error::Aether is at $head, expected ${AETHER_COMMIT}"; exit 1; }
+          cargo build --release --target ${{ matrix.target }} \
+            --manifest-path aether-src/aether/Cargo.toml \
+            --target-dir aether-src/target
+          mkdir -p "core-${{ matrix.name }}"
+          cp "aether-src/target/${{ matrix.target }}/release/aether" "core-${{ matrix.name }}/aether"
+          chmod 0755 "core-${{ matrix.name }}/aether"
+          ls -lh "core-${{ matrix.name }}"
+
+      - name: Fetch the Psiphon client for this architecture
+        run: |
+          set -euo pipefail
+          # The upstream macOS archives are the only source of the optional
+          # Psiphon binaries; the app works without them, so a download
+          # failure is a warning and not a failed build.
+          if curl -sSL -o upstream.tar.gz \
+              "https://github.com/CluvexStudio/Aether/releases/download/${AETHER_TAG}/${{ matrix.upstream }}"; then
+            mkdir -p upstream && tar -xzf upstream.tar.gz -C upstream pt LICENSES 2>/dev/null || true
+            if [ -d upstream/pt ]; then echo "psiphon: yes"; else echo "psiphon: no"; fi
+          else
+            echo "::warning::Psiphon client unavailable for this architecture"
+          fi
+
+      - name: Build RIX.app
+        run: |
+          set -euo pipefail
+          RIX_VERSION="${VERSION}" RIX_BUILD=10 \
+            ./macos/build.sh "core-${{ matrix.name }}" "$( [ -d upstream/pt ] && echo upstream/pt || echo - )" \
+            "dist/${{ matrix.name }}" "${{ matrix.arch }}"
+          ditto -c -k --keepParent "dist/${{ matrix.name }}/RIX.app" \
+            "dist/RIX-AETHER-macOS-${{ matrix.name }}.zip"
+          ls -lh dist/*.zip
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: rix-macos-${{ matrix.name }}
+          path: dist/RIX-AETHER-macOS-*.zip
+          if-no-files-found: error
+
+  # ==================================================================== ios
+
+  ios:
+    name: iOS (gated on Apple signing)
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # An .ipa without an Apple certificate and a packet-tunnel provisioning
+      # profile installs on no device, so the job is skipped rather than
+      # producing a file only to have iOS reject it.
+      - name: Check for Apple signing material
+        id: gate
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          CERT: ${{ secrets.APPLE_CERT_P12_B64 }}
+          PROFILE: ${{ secrets.APPLE_PROVISION_PROFILE_B64 }}
+        run: |
+          if [ -n "${TEAM:-}" ] && [ -n "${CERT:-}" ] && [ -n "${PROFILE:-}" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            {
+              echo "### iOS: skipped"
+              echo ""
+              echo "Apple signing material is not configured, so no \`.ipa\` was built."
+              echo "Set \`APPLE_TEAM_ID\`, \`APPLE_CERT_P12_B64\`, \`APPLE_CERT_PASSWORD\`"
+              echo "and \`APPLE_PROVISION_PROFILE_B64\` to enable it."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Install XcodeGen
+        if: steps.gate.outputs.enabled == 'true'
+        run: brew install xcodegen
+
+      - name: Build the Aether core for iOS
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          CARGO_PROFILE_RELEASE_LTO: thin
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16"
+          CARGO_PROFILE_RELEASE_OPT_LEVEL: "2"
+        run: |
+          set -euo pipefail
+          rustup toolchain install stable --profile minimal
+          rustup target add aarch64-apple-ios
+          brew install go cmake
+          git clone --depth 1 --branch "${AETHER_TAG}" https://github.com/CluvexStudio/Aether.git aether-src
+          head=$(git -C aether-src rev-parse HEAD)
+          test "$head" = "${AETHER_COMMIT}" || {
+            echo "::error::Aether is at $head, expected ${AETHER_COMMIT}"; exit 1; }
+          cargo build --release --target aarch64-apple-ios \
+            --manifest-path aether-src/aether/Cargo.toml \
+            --target-dir aether-src/target
+          mkdir -p core-ios
+          cp "aether-src/target/aarch64-apple-ios/release/aether" core-ios/aether
+          chmod 0755 core-ios/aether
+
+      - name: Install the signing identity and profiles
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          CERT: ${{ secrets.APPLE_CERT_P12_B64 }}
+          CERT_PASS: ${{ secrets.APPLE_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.APPLE_PROVISION_PROFILE_B64 }}
+        run: |
+          set -euo pipefail
+          echo "$CERT" | base64 -d > cert.p12
+          security create-keychain -p "" rix.keychain
+          security set-keychain-settings -lut 21600 rix.keychain
+          security unlock-keychain -p "" rix.keychain
+          security import cert.p12 -k rix.keychain -P "$CERT_PASS" -A -t cert -f pkcs12
+          security list-keychains -d user -s rix.keychain login.keychain
+          security set-key-partition-list -S apple-tool:,apple: -k "" rix.keychain
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$PROFILE" | base64 -d > app.mobileprovision
+          cp app.mobileprovision ~/Library/MobileDevice/Provisioning\ Profiles/
+
+      - name: Build RIX.ipa
+        if: steps.gate.outputs.enabled == 'true'
+        env:
+          RIX_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          RIX_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          RIX_PROVISION_PROFILE_APP: app.mobileprovision
+          RIX_PROVISION_PROFILE_EXT: app.mobileprovision
+        run: |
+          set -euo pipefail
+          ./ios/build.sh core-ios/aether dist
+          cp "$(find dist -name '*.ipa' | head -1)" dist/RIX-AETHER-iOS.ipa
+
+      - name: Upload
+        if: steps.gate.outputs.enabled == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: rix-ios
+          path: dist/RIX-AETHER-iOS.ipa
+          if-no-files-found: error
+
+  # ================================================================ release
+
+  release:
+    name: Publish ${{ inputs.release_tag || github.ref_name }}
+    needs: [android-apk, windows, macos, ios]
+    if: ${{ github.event_name == 'push' || inputs.publish }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: _artifacts
+
+      - name: Assemble, rename and checksum
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          # Everything that already has a published name.
+          cp _artifacts/rix-android/*.apk release/
+          cp _artifacts/rix-macos-*/*.zip release/
+          # Present only when Apple signing secrets are configured.
+          if [ -d _artifacts/rix-ios ]; then
+            find _artifacts/rix-ios -name '*.ipa' -exec cp {} release/ \;
+          fi
+
+          # Windows: build.ps1 names its output after the runtime
+          # (RIX-AETHER-Windows-10-win-x64-Portable.zip). One consistent name
+          # per architecture is what the README and the update check expect.
+          for arch in x64 x86 ARM64; do
+            portable=$(find "_artifacts/rix-windows-$arch" -type f -name '*Portable*.zip' | head -1)
+            setup=$(find "_artifacts/rix-windows-$arch" -type f -name '*Desktop-Setup*.exe' | head -1)
+            [ -n "$portable" ] && cp "$portable" "release/RIX-AETHER-Windows-$arch-Portable.zip"
+            [ -n "$setup" ] && cp "$setup" "release/RIX-AETHER-Windows-$arch-Desktop-Setup.exe"
+          done
+
+          # Core payloads for the in-app updater.
+          for arch in x64 x86 ARM64; do
+            cp "_artifacts/rix-windows-$arch/aether-windows-$arch.exe" release/
+          done
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            cp "_artifacts/rix-native-$abi/libaether.so" "release/libaether-$abi.so"
+          done
+
+          cd release
+          # A sidecar per file, because the app downloads one file and one
+          # checksum, not a manifest it has to parse.
+          for f in *; do
+            case "$f" in *.sha256) continue;; esac
+            sha256sum "$f" | tr -s ' ' > "$f.sha256"
+          done
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --repo "$GITHUB_REPOSITORY" --clobber
+          else
+            gh release create "$TAG" release/* \
+              --repo "$GITHUB_REPOSITORY" \
+              --title "RIX-AETHER $VERSION — Android · Windows · macOS" \
+              --notes-file docs/release-notes-1.0.9.md
+          fi
+
+      - name: Report
+        run: |
+          echo "Published ${{ inputs.release_tag || github.ref_name }}:" | tee -a "$GITHUB_STEP_SUMMARY"
+          ls -1 release | sed 's/^/  /' | tee -a "$GITHUB_STEP_SUMMARY"
