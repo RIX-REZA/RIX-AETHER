@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">RIX</string>
+
+    <string name="channel_status">وضعیت اتصال</string>
+    <string name="channel_status_desc">اعلان پایدار هنگام فعال‌بودن تونل یا پروکسی</string>
+
+    <string name="notif_starting">در حال آماده‌سازی…</string>
+    <string name="notif_running">متصل — SOCKS5 روی پورت %1$d</string>
+    <string name="notif_proxy_running">پروکسی فعال — پورت %1$d</string>
+    <string name="notif_error">اتصال قطع شد</string>
+
+    <string name="action_stop">قطع</string>
+
+    <string name="state_starting">در حال اتصال…</string>
+
+    <string name="error_no_tun">ساخت رابط شبکه (TUN) ناموفق بود</string>
+    <string name="error_socks_timeout">هسته در زمان مقرر پروکسی را بالا نیاورد</string>
+    <string name="error_engine_stopped">موتور tun2socks متوقف شد</string>
+    <string name="error_core_stopped">هستهٔ اتصال بسته شد</string>
+    <string name="error_unknown">خطای نامشخص</string>
+    <!-- The engine being up is not the same as the tunnel working; these cover
+         the window in which traffic is being pushed through to prove it. -->
+    <string name="notif_connecting">در حال برقراری تونل...</string>
+    <string name="state_verifying">آزمودن تونل با ترافیک واقعی...</string>
+    <string name="state_verifying_attempt">آزمودن تونل... تلاش %1$d</string>
+    <string name="error_tunnel_unverified">تونل برقرار نشد؛ ترافیک از هسته عبور نکرد</string>
+    <!-- The fallback chain: which transport is being tried, out of how many. -->
+    <string name="state_trying_transport">تلاش %1$d از %2$d: %3$s</string>
+    <string name="error_all_transports_failed">هیچ‌کدام از پروتکل‌ها تونل را برقرار نکرد؛ گزارش را ببین</string>
+    <!-- Shown with the library's own reason when that is what stopped the
+         chain, so the screen says which fault it was. -->
+    <string name="error_psiphon_unavailable">سایفون بالا نیامد</string>
+    <!-- Psiphon is the hop the exit address comes from; the port the app
+         talks to belongs to it while it is up. -->
+    <string name="state_psiphon">در حال اتصال به سایفون...</string>
+</resources>

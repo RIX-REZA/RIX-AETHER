@@ -1,0 +1,295 @@
+name: RIX Windows build
+
+# The Windows app: a .NET 8 WinForms shell around a WebView2 page, with the
+# Aether core beside it. Everything ships in one installer.
+#
+# The core is not built here -- it is a release asset of CluvexStudio/Aether,
+# downloaded and checked against a pinned SHA-256 before it is allowed anywhere
+# near the installer. Two reasons: the tunnel implementation is not ours to
+# rebuild, and a release that changes under the same tag is exactly the thing a
+# hash check catches.
+#
+# The installer is only produced from a green build, and the app is checked for
+# the one failure that would look like "it installed but shows nothing": the
+# embedded interface actually being inside the exe.
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Attach the installer to this release tag (leave empty to only build)"
+        required: false
+        default: ""
+  push:
+    branches: ["main"]
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows-rix.yml"
+  pull_request:
+    paths:
+      - "windows/**"
+
+permissions:
+  contents: write
+
+env:
+  AETHER_TAG: v2.4.0
+  AETHER_ZIP: aether-windows-x86_64.zip
+  AETHER_SHA256: "21b1444628d37121e873878e2eddd7932215418af1a2a12470caee5809026f1a"
+  DOTNET_VERSION: "8.0.x"
+  DOTNET_NOLOGO: "true"
+  DOTNET_CLI_TELEMETRY_OPTOUT: "true"
+
+  # --- Optional Authenticode signing (see windows/scripts/sign-release.ps1) ----
+  # All credential material comes from repository secrets; nothing is stored in
+  # the tree. Enable the whole stage by setting the repository VARIABLE
+  # RIX_SIGNING_ENABLED=true and providing one signing configuration (a cert
+  # thumbprint, a PFX secret, or Azure Artifact Signing). With nothing
+  # configured the build stays a normal unsigned dev build and signs nothing --
+  # it never claims a missing signature is trusted.
+  RIX_SIGNING_ENABLED: ${{ vars.RIX_SIGNING_ENABLED }}
+  RIX_CERT_THUMBPRINT: ${{ secrets.RIX_CERT_THUMBPRINT }}
+  RIX_PFX_B64: ${{ secrets.RIX_PFX_B64 }}
+  RIX_PFX_PASSWORD: ${{ secrets.RIX_PFX_PASSWORD }}
+  RIX_SIGN_AZURE: ${{ secrets.RIX_SIGN_AZURE }}
+  RIX_AZURE_ENDPOINT: ${{ secrets.RIX_AZURE_ENDPOINT }}
+  RIX_AZURE_TENANT: ${{ secrets.RIX_AZURE_TENANT }}
+  RIX_AZURE_CLIENT_ID: ${{ secrets.RIX_AZURE_CLIENT_ID }}
+  RIX_AZURE_CLIENT_SECRET: ${{ secrets.RIX_AZURE_CLIENT_SECRET }}
+  RIX_AZURE_CERT_NAME: ${{ secrets.RIX_AZURE_CERT_NAME }}
+  RIX_TIMESTAMP_URL: "http://timestamp.digicert.com"
+
+jobs:
+  windows:
+    name: build installer
+    runs-on: windows-latest
+    timeout-minutes: 40
+    # The workflow-level block grants contents: write so the release step can
+    # attach assets. Job-level permissions replace it, so it is repeated here
+    # along with the two scopes the attestation needs -- an OIDC token to sign
+    # with, and permission to write the attestation.
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Build
+        # Self-contained and single file: the machine needs no .NET install and
+        # no runtime download, which is most of what "the install just works"
+        # means. Trimming stays off because WinForms uses reflection.
+        run: >
+          dotnet publish windows/src/Rix.Windows.csproj
+          -c Release
+          -o windows/publish
+          --nologo
+
+      - name: Fetch the WebView2 bootstrapper
+        # Inno Setup has no download function of its own, so the one file the
+        # installer may need at run time has to travel inside it. The file is
+        # Microsoft's evergreen bootstrapper and is verified as Microsoft's
+        # rather than pinned to a hash: it is rebuilt whenever Edge updates, so
+        # a pinned hash would fail the build for no security gain.
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $out = "windows/publish/MicrosoftEdgeWebview2Setup.exe"
+          Invoke-WebRequest -Uri "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $out
+
+          $sig = Get-AuthenticodeSignature $out
+          if ($sig.Status -ne "Valid") {
+            throw "the WebView2 bootstrapper is not validly signed: $($sig.Status)"
+          }
+          if ($sig.SignerCertificate.Subject -notmatch "Microsoft") {
+            throw "unexpected signer: $($sig.SignerCertificate.Subject)"
+          }
+          Write-Host ("WebView2 bootstrapper {0:N1} MB, signed by {1}" -f `
+            ((Get-Item $out).Length / 1MB), $sig.SignerCertificate.Subject)
+
+      - name: Fetch the Aether core
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $url = "https://github.com/CluvexStudio/Aether/releases/download/$env:AETHER_TAG/$env:AETHER_ZIP"
+          Write-Host "downloading $url"
+          Invoke-WebRequest -Uri $url -OutFile aether.zip
+
+          $actual = (Get-FileHash aether.zip -Algorithm SHA256).Hash.ToLower()
+          Write-Host "sha256 $actual"
+          if ($actual -ne $env:AETHER_SHA256) {
+            throw "the core archive does not match the pinned hash: $actual"
+          }
+
+          Expand-Archive aether.zip -DestinationPath core-tmp -Force
+
+          New-Item -ItemType Directory -Force windows/publish/core/pt | Out-Null
+          Copy-Item core-tmp/aether.exe windows/publish/core/ -Force
+          Copy-Item core-tmp/pt/* windows/publish/core/pt/ -Force -Recurse
+          Copy-Item core-tmp/LICENSES windows/publish/core/LICENSES -Recurse -Force
+
+      - name: Record the core integrity sidecar
+        # The launcher refuses to run a core whose SHA-256 does not match the
+        # one the release verified (CoreIntegrity). The sidecar travels beside
+        # aether.exe and into the installer and the portable zip, so the exact
+        # verified binary is what ships, and a corrupted or replaced core is
+        # diagnosed instead of launched.
+        shell: pwsh
+        run: |-
+          $ErrorActionPreference = "Stop"
+          $exe = "windows/publish/core/aether.exe"
+          if (-not (Test-Path $exe)) { throw "aether.exe is missing" }
+          $hash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
+          Set-Content -Path "windows/publish/core/aether.sha256" -Value $hash -NoNewline
+          Write-Host "core/aether.sha256 -> $hash"
+
+      - name: Check what was built
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $exe = "windows/publish/RIX.exe"
+          if (-not (Test-Path $exe)) { throw "the app was not produced" }
+          Write-Host ("RIX.exe {0:N1} MB" -f ((Get-Item $exe).Length / 1MB))
+
+          foreach ($file in @(
+            "windows/publish/core/aether.exe",
+            "windows/publish/core/pt/psiphon-tunnel-core.exe",
+            "windows/publish/core/pt/lyrebird.exe",
+            "windows/publish/MicrosoftEdgeWebview2Setup.exe")) {
+            if (-not (Test-Path $file)) { throw "$file is missing" }
+          }
+
+          # The interface has to be inside the exe. If the embedded resources
+          # ever stop being embedded, the app starts and shows a blank window,
+          # which is the kind of bug that only shows up on a user's machine.
+          #
+          # The check runs the published binary itself, rather than loading the
+          # exe into this PowerShell process: a single-file exe is a native host
+          # with the assembly packed inside, so LoadFile() would look at the
+          # wrong thing (or refuse the file outright). --selfcheck exits before
+          # any window or WebView2 use.
+          $p = Start-Process -FilePath (Resolve-Path $exe) -ArgumentList "--selfcheck" -Wait -PassThru
+          if ($p.ExitCode -ne 0) {
+            $report = "windows/publish/selfcheck.txt"
+            if (Test-Path $report) { Get-Content $report | Write-Host }
+            throw "the published app does not carry its interface (selfcheck exit $($p.ExitCode))"
+          }
+          Write-Host "interface embedded: selfcheck passed"
+
+      - name: Install Inno Setup
+        run: choco install innosetup --no-progress -y
+
+      - name: Build the installer
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found at $iscc" }
+          & $iscc "windows\installer\Rix.iss"
+          if ($LASTEXITCODE -ne 0) { throw "ISCC failed with $LASTEXITCODE" }
+
+          Get-ChildItem windows/dist | Format-Table Name, Length
+
+      - name: Sign binaries and installer (optional)
+        # Runs only when the repository variable RIX_SIGNING_ENABLED=true and a
+        # certificate configuration exists. With nothing configured the script
+        # reports an unsigned dev build and changes nothing.
+        if: ${{ vars.RIX_SIGNING_ENABLED == 'true' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          & "windows/scripts/sign-release.ps1" -Installers
+
+      - name: Verify Authenticode (optional)
+        # When signing was enabled, every release binary must end up with a
+        # Valid Authenticode signature; a build that asked to be signed but is
+        # not, fails here. When signing was off this step only says so -- it
+        # never touches the files and never fails, so an unsigned dev build
+        # stays a normal green build.
+        shell: pwsh
+        run: |-
+          $ErrorActionPreference = "Stop"
+          if (${{ vars.RIX_SIGNING_ENABLED == 'true' }}) {
+            $files = @()
+            $files += "windows/publish/RIX.exe"
+            $files += Get-ChildItem "windows/publish/core" -Filter "*.exe" -Recurse | ForEach-Object { $_.FullName }
+            $files += Get-ChildItem "windows/dist" -Filter "RIX-Setup-*.exe" | ForEach-Object { $_.FullName }
+            foreach ($f in $files) {
+              $sig = Get-AuthenticodeSignature $f
+              if ($sig.Status -ne "Valid") { throw "not validly signed: $f ($($sig.Status))" }
+              Write-Host "signed ok: $(Split-Path $f -Leaf) by $($sig.SignerCertificate.Subject)"
+            }
+          } else {
+            Write-Host "authenticode: signing not configured; verification skipped (unsigned dev build, as expected)"
+          }
+          # Explicit so the step is deterministically green on the unsigned dev
+          # path (a failing signature assert above throws before reaching this).
+          exit 0
+
+      - name: Package a portable copy
+        # The installer is the way in; this is for anyone who wants to unzip and
+        # run, and for checking the app without installing anything.
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $stage = "windows/dist/RIX-portable"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item windows/publish/RIX.exe $stage/
+          Copy-Item windows/publish/core $stage/core -Recurse
+          Compress-Archive -Path "$stage/*" -DestinationPath "windows/dist/RIX-Portable.zip" -Force
+
+      - name: Attest the build provenance of the Windows artifacts
+        # The installer is not Authenticode-signed (SECURITY.md), so for this
+        # platform provenance is not a second opinion -- it is the only check
+        # that distinguishes an official build from a rebuilt one.
+        # GitHub's attestation service only accepts public repositories
+        # ("Feature not available for user-owned private repositories"), so on
+        # the private staging copy this step is skipped instead of failing the
+        # whole build; the multiarch workflow verifies the artifacts itself.
+        if: ${{ github.event.repository.private != true }}
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: |
+            windows/dist/RIX-Setup-*.exe
+            windows/dist/RIX-Portable.zip
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: rix-windows
+          if-no-files-found: error
+          retention-days: 30
+          path: |
+            windows/dist/RIX-Setup-*.exe
+            windows/dist/RIX-Portable.zip
+
+      - name: Attach to the release
+        # Automatic on every push to main in the private staging repository
+        # (the staging channel always carries the newest green Windows build),
+        # and on dispatch when a tag is given there. On the public repository a
+        # push must never modify a release; the public multi-platform workflow
+        # is the only writer there.
+        if: ${{ github.repository == 'RIX-REZA/RIX-AETHER-staging' && (inputs.release_tag != '' || github.event_name == 'push') }}
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.release_tag || 'rix-1.0.8' }}
+        run: |
+          $ErrorActionPreference = "Stop"
+
+          gh release view $env:TAG --repo $env:GITHUB_REPOSITORY 2>$null
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG --repo $env:GITHUB_REPOSITORY --title "RIX $env:TAG" --notes "RIX $env:TAG"
+          }
+
+          Get-ChildItem windows/dist/RIX-Setup-*.exe, windows/dist/RIX-Portable.zip | ForEach-Object {
+            gh release upload $env:TAG $_.FullName --repo $env:GITHUB_REPOSITORY --clobber
+          }

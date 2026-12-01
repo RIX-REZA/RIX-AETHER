@@ -1,0 +1,26 @@
+*.iml
+.gradle/
+local.properties
+.idea/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+app/src/main/jniLibs/
+# .NET build output (the Windows app is built in CI, never committed)
+windows/**/bin/
+windows/**/obj/
+windows/publish/
+windows/dist/
+
+# Signing material must never be committed. CI restores keystore/rix.p12 from
+# the repository variable RIX_KEYSTORE_B64 (see SECURITY.md).
+keystore/
+*.p12
+*.jks
+*.keystore
+
+# Kotlin compiler session markers (local builds)
+.kotlin/
