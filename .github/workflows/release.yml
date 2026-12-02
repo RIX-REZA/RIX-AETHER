@@ -34,7 +34,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: "1.0.9"
+  VERSION: "1.0.10"
   AETHER_REPO: https://github.com/CluvexStudio/Aether
   AETHER_TAG: v2.4.0
   AETHER_COMMIT: d58f9d568083129ce2c767c85054021eb3ee6a38
@@ -577,7 +577,7 @@ jobs:
       - name: Build RIX.app
         run: |
           set -euo pipefail
-          RIX_VERSION="${VERSION}" RIX_BUILD=10 \
+          RIX_VERSION="${VERSION}" RIX_BUILD=11 \
             ./macos/build.sh "core-${{ matrix.name }}/aether" "$( [ -d upstream/pt ] && echo upstream/pt || echo - )" \
             "dist/${{ matrix.name }}" "${{ matrix.arch }}"
           ditto -c -k --keepParent "dist/${{ matrix.name }}/RIX.app" \
