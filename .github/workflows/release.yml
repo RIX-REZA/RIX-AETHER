@@ -5,10 +5,11 @@ name: RIX Release
 #   Android  armv7 · arm64 · x86_64 · universal (signed release APKs)
 #   Windows  x64 · x86 · ARM64 (portable ZIP + desktop installer each)
 #   macOS    arm64 · x64 (menu-bar app with the core inside)
-#   cores    libaether-<abi>.so and aether-windows-<arch>.exe, for the in-app
-#            core updater, each with a .sha256 sidecar
+#   The Aether core itself is not published as a standalone download; it is
+#   inside every app package, and the in-app core check reads upstream
+#   CluvexStudio/Aether.
 #
-# The release job publishes v1.0.9 in this repository. Nothing here pushes to
+# The release job publishes v1.0.10 in this repository. Nothing here pushes to
 # the public repository, and nothing here tags or edits another release.
 #
 # Trigger it by hand (Actions → RIX Release → Run workflow) or by pushing a tag
@@ -20,7 +21,7 @@ on:
       release_tag:
         description: "Release tag to create or update"
         required: true
-        default: "v1.0.9"
+        default: "v1.0.10"
       publish:
         description: "Publish the release (off = build only)"
         type: boolean
