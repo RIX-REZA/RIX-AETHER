@@ -11,6 +11,7 @@
 
 import AppKit
 import Foundation
+import Darwin
 
 final class Controller: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem!
