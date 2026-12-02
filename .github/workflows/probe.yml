@@ -1,0 +1,12 @@
+name: Probe macOS runner labels
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        label: [macos-latest, macos-15, macos-14, macos-13, macos-15-intel]
+    steps:
+      - run: sw_vers && uname -m
