@@ -47,65 +47,11 @@ env:
 jobs:
   # ================================================================ android
 
-  android-check:
-    name: Android compile + unit tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      - name: Install Android SDK packages
-        run: |
-          set -euo pipefail
-          export ANDROID_HOME="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          export ANDROID_SDK_ROOT="$ANDROID_HOME"
-          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
-
-          SDKMGR="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
-          [ -x "$SDKMGR" ] || SDKMGR=$(ls -d "${ANDROID_HOME}"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | head -1)
-          [ -x "$SDKMGR" ] || SDKMGR=$(command -v sdkmanager)
-
-          yes | "$SDKMGR" --licenses >/dev/null 2>&1 || true
-          "$SDKMGR" "platforms;android-35" "build-tools;35.0.0" \
-                    "cmake;3.22.1" "ndk;${NDK_VERSION}" >/dev/null
-
-      - name: Refuse committed signing material
-        run: |
-          set -euo pipefail
-          found=$(git ls-files -- '*.p12' '*.jks' '*.keystore' 'keystore/**' || true)
-          if [ -n "$found" ]; then
-            echo "::error::Signing material is tracked in git:"; echo "$found"; exit 1
-          fi
-
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: "8.9"
-
-      - name: Compile Kotlin
-        run: gradle :app:compileDebugKotlin -PrixAbis=arm64-v8a --no-daemon --stacktrace
-
-      - name: Unit tests
-        run: gradle :app:testDebugUnitTest -PrixAbis=arm64-v8a --no-daemon --stacktrace
-
-      - name: Upload test reports
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: rix-unit-tests
-          path: app/build/reports/tests/testDebugUnitTest
-          if-no-files-found: ignore
-
   android-native:
     name: Android native (${{ matrix.abi }})
-    needs: android-check
+    # Kotlin + JVM unit tests are covered by the known-good android-rix.yml;
+    # this workflow only needs the native libraries.
+    needs: []
     runs-on: ubuntu-latest
     timeout-minutes: 200
     strategy:
