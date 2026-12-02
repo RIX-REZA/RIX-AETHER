@@ -30,7 +30,7 @@ import java.security.MessageDigest
  */
 object Updater {
 
-    const val REPO = "RIX-REZA/aether-private"
+    const val REPO = "RIX-REZA/RIX-AETHER"
     const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
 
     /**

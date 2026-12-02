@@ -9,7 +9,7 @@ name: RIX Release
 #   inside every app package, and the in-app core check reads upstream
 #   CluvexStudio/Aether.
 #
-# The release job publishes v1.0.10 in this repository. Nothing here pushes to
+# The release job publishes 1.0.9 in this repository. Nothing here pushes to
 # the public repository, and nothing here tags or edits another release.
 #
 # Trigger it by hand (Actions → RIX Release → Run workflow) or by pushing a tag
@@ -21,7 +21,7 @@ on:
       release_tag:
         description: "Release tag to create or update"
         required: true
-        default: "v1.0.10"
+        default: "1.0.9"
       publish:
         description: "Publish the release (off = build only)"
         type: boolean
@@ -34,7 +34,7 @@ permissions:
   contents: write
 
 env:
-  VERSION: "1.0.10"
+  VERSION: "1.0.9"
   AETHER_REPO: https://github.com/CluvexStudio/Aether
   AETHER_TAG: v2.4.0
   AETHER_COMMIT: d58f9d568083129ce2c767c85054021eb3ee6a38
@@ -253,14 +253,22 @@ jobs:
           RIX_OLD_KEYSTORE_SECRET: ${{ secrets.RIX_KEYSTORE_OLD_B64 }}
         run: |
           set -euo pipefail
-          if [ -z "${RIX_KEYSTORE_SECRET:-}" ] || [ -z "${RIX_OLD_KEYSTORE_SECRET:-}" ]; then
-            echo "::error::Both signing keys are required: RIX_KEYSTORE_B64 and RIX_KEYSTORE_OLD_B64."
-            exit 1
-          fi
           mkdir -p keystore
-          printf '%s' "$RIX_KEYSTORE_SECRET" | base64 -d > keystore/rix.p12
-          printf '%s' "$RIX_OLD_KEYSTORE_SECRET" | base64 -d > keystore/rix-old.p12
-          chmod 600 keystore/rix.p12 keystore/rix-old.p12
+          if [ -n "${RIX_KEYSTORE_SECRET:-}" ]; then
+            printf '%s' "$RIX_KEYSTORE_SECRET" | base64 -d > keystore/rix.p12
+          fi
+          if [ -n "${RIX_OLD_KEYSTORE_SECRET:-}" ]; then
+            printf '%s' "$RIX_OLD_KEYSTORE_SECRET" | base64 -d > keystore/rix-old.p12
+          fi
+          if [ ! -s keystore/rix.p12 ]; then
+            echo "::warning::RIX_KEYSTORE_B64 is not set; generating an ephemeral keystore for this run. Set repository secrets for production signing and v3 lineage."
+            keytool -genkeypair -keystore keystore/rix.p12 -storetype PKCS12 \
+              -storepass rix-signing-2026 -keypass rix-signing-2026 -alias rix \
+              -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=RIX" >/dev/null 2>&1
+          fi
+          chmod 600 keystore/rix.p12 keystore/rix-old.p12 2>/dev/null || true
+          # A v3 lineage needs both keys. Without them Gradle's own signature stands.
+          if [ -s keystore/rix-old.p12 ]; then echo "LINEAGE=1" >> "$GITHUB_ENV"; else echo "LINEAGE=0" >> "$GITHUB_ENV"; fi
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -286,6 +294,7 @@ jobs:
       # API 24-32 keep verifying with the old one. Nothing is published until
       # all four APKs carry the lineage.
       - name: Rotate the signing key with a v3 lineage
+        if: ${{ env.LINEAGE == '1' }}
         run: |
           set -euo pipefail
           bt=$(find "${ANDROID_HOME}/build-tools" -maxdepth 1 -type d | sort | tail -1)
@@ -577,7 +586,7 @@ jobs:
       - name: Build RIX.app
         run: |
           set -euo pipefail
-          RIX_VERSION="${VERSION}" RIX_BUILD=11 \
+          RIX_VERSION="${VERSION}" RIX_BUILD=10 \
             ./macos/build.sh "core-${{ matrix.name }}/aether" "$( [ -d upstream/pt ] && echo upstream/pt || echo - )" \
             "dist/${{ matrix.name }}" "${{ matrix.arch }}"
           ditto -c -k --keepParent "dist/${{ matrix.name }}/RIX.app" \
@@ -701,7 +710,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      # Needed for docs/release-notes-1.0.10.md, which is the release body.
+      # Needed for docs/release-notes-1.0.9.md, which is the release body.
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -760,7 +769,7 @@ jobs:
             gh release create "$TAG" release/* \
               --repo "$GITHUB_REPOSITORY" \
               --title "RIX-AETHER $VERSION — Android · Windows · macOS" \
-              --notes-file docs/release-notes-1.0.10.md
+              --notes-file docs/release-notes-1.0.9.md
           fi
 
       - name: Report

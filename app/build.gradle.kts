@@ -21,8 +21,8 @@ android {
         applicationId = "com.rix.vpn"
         minSdk = 24
         targetSdk = 34
-        versionCode = 11
-        versionName = "1.0.10"
+        versionCode = 10
+        versionName = "1.0.9"
 
         ndk {
             // Driven by -PrixAbis so the ABI list here can never drift from the

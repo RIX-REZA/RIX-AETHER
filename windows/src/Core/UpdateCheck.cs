@@ -24,7 +24,7 @@ public static class UpdateCheck
     /// repository; the constant is read by both the app check and the core
     /// updater so the two can never point at different places.
     /// </summary>
-    public const string Repo = "RIX-REZA/aether-private";
+    public const string Repo = "RIX-REZA/RIX-AETHER";
     public const string ReleasesBase = "https://github.com/" + Repo + "/releases";
 
     /// <summary>The app's own version — the same one the installer records.</summary>

@@ -6,12 +6,12 @@
   <p>توسعه و نگهداری: <a href="https://github.com/rix-reza">REZA-RIX</a></p>
 
   <p>
-    <a href="https://github.com/RIX-REZA/aether-private/releases/latest"><img src="https://img.shields.io/github/v/release/RIX-REZA/aether-private?style=for-the-badge&color=53A6FF&label=LATEST%20RELEASE" alt="آخرین انتشار"></a>
-    <a href="https://github.com/RIX-REZA/aether-private/releases"><img src="https://img.shields.io/github/downloads/RIX-REZA/aether-private/total?style=for-the-badge&color=7AD8FF&label=DOWNLOADS" alt="دانلودها"></a>
-    <a href="https://github.com/RIX-REZA/aether-private/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/RIX-REZA/aether-private/release.yml?branch=main&style=for-the-badge&label=RELEASE%20CI" alt="وضعیت CI انتشار"></a>
+    <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest"><img src="https://img.shields.io/github/v/release/RIX-REZA/RIX-AETHER?style=for-the-badge&color=53A6FF&label=LATEST%20RELEASE" alt="آخرین انتشار"></a>
+    <a href="https://github.com/RIX-REZA/RIX-AETHER/releases"><img src="https://img.shields.io/github/downloads/RIX-REZA/RIX-AETHER/total?style=for-the-badge&color=7AD8FF&label=DOWNLOADS" alt="دانلودها"></a>
+    <a href="https://github.com/RIX-REZA/RIX-AETHER/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/RIX-REZA/RIX-AETHER/release.yml?branch=main&style=for-the-badge&label=RELEASE%20CI" alt="وضعیت CI انتشار"></a>
   </p>
   <p>
-    <a href="README.md">English</a> · <strong>فارسی</strong> · <a href="https://github.com/RIX-REZA/aether-private/releases/latest">دانلود آخرین نسخه</a> · <a href="https://github.com/rix-reza">توسعه‌دهنده</a>
+    <a href="README.md">English</a> · <strong>فارسی</strong> · <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest">دانلود آخرین نسخه</a> · <a href="https://github.com/rix-reza">توسعه‌دهنده</a>
   </p>
 </div>
 
@@ -72,22 +72,22 @@
 ## ⚡ منطقه دریافت
 
 <div align="center">
-  <a href="https://github.com/RIX-REZA/aether-private/releases/latest"><img src="https://img.shields.io/badge/دریافت_آخرین_نسخه-مشاهده_انتشارها-53A6FF?style=for-the-badge&logo=github&logoColor=white" alt="دریافت آخرین نسخه"></a>
+  <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest"><img src="https://img.shields.io/badge/دریافت_آخرین_نسخه-مشاهده_انتشارها-53A6FF?style=for-the-badge&logo=github&logoColor=white" alt="دریافت آخرین نسخه"></a>
 </div>
 
 | بسته | فایل آخرین انتشار ثبت‌شده | توضیحات |
 |:--|:--|:--|
-| **اندروید · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-ARMv7.apk) | دستگاه‌های ۳۲ بیتی ARM، معماری `armeabi-v7a` |
-| **اندروید · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-ARM64.apk) | دستگاه‌های ۶۴ بیتی ARM، معماری `arm64-v8a` |
-| **اندروید · x86_64** | [`RIX-AETHER-Android-x86_64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-x86_64.apk) | شبیه‌سازها و ChromeOS، معماری `x86_64` |
-| **اندروید · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-Universal.apk) | هر دو معماری ARM را دارد؛ اگر مطمئن نیستید این را بردارید |
-| **ویندوز x64** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x64-Desktop-Setup.exe) | بیشتر رایانه‌ها؛ تونل کامل همراه آن است |
-| **ویندوز x86** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x86-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x86-Desktop-Setup.exe) | ویندوز ۱۰ سی‌ودو بیتی |
-| **ویندوز ARM64** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-ARM64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-ARM64-Desktop-Setup.exe) | ویندوز روی ARM |
-| **مک · Apple silicon** | [`RIX-AETHER-macOS-ARM64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-macOS-ARM64.zip) | کلاینت نوار منو، مک ۱۱+ |
-| **مک · Intel** | [`RIX-AETHER-macOS-x64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-macOS-x64.zip) | کلاینت نوار منو، مک ۱۱+ |
-| **چکیده** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/SHA256SUMS.txt) | یک فایل کامل به‌همراه `.sha256` کنار هر فایل؛ هستهٔ جداگانه منتشر نمی‌شود |
-| **یادداشت انتشار** | [نسخه v1.0.10](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.10) | تغییرات نسخه ۱.۰.۹ |
+| **اندروید · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Android-ARMv7.apk) | دستگاه‌های ۳۲ بیتی ARM، معماری `armeabi-v7a` |
+| **اندروید · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Android-ARM64.apk) | دستگاه‌های ۶۴ بیتی ARM، معماری `arm64-v8a` |
+| **اندروید · x86_64** | [`RIX-AETHER-Android-x86_64.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Android-x86_64.apk) | شبیه‌سازها و ChromeOS، معماری `x86_64` |
+| **اندروید · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Android-Universal.apk) | هر دو معماری ARM را دارد؛ اگر مطمئن نیستید این را بردارید |
+| **ویندوز x64** | [`پرتابل`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Windows-x64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Windows-x64-Desktop-Setup.exe) | بیشتر رایانه‌ها؛ تونل کامل همراه آن است |
+| **ویندوز x86** | [`پرتابل`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Windows-x86-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Windows-x86-Desktop-Setup.exe) | ویندوز ۱۰ سی‌ودو بیتی |
+| **ویندوز ARM64** | [`پرتابل`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Windows-ARM64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-Windows-ARM64-Desktop-Setup.exe) | ویندوز روی ARM |
+| **مک · Apple silicon** | [`RIX-AETHER-macOS-ARM64.zip`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-macOS-ARM64.zip) | کلاینت نوار منو، مک ۱۱+ |
+| **مک · Intel** | [`RIX-AETHER-macOS-x64.zip`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/RIX-AETHER-macOS-x64.zip) | کلاینت نوار منو، مک ۱۱+ |
+| **چکیده** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.9/SHA256SUMS.txt) | یک فایل کامل به‌همراه `.sha256` کنار هر فایل؛ هستهٔ جداگانه منتشر نمی‌شود |
+| **یادداشت انتشار** | [نسخه v1.0.9](https://github.com/RIX-REZA/RIX-AETHER/releases/tag/v1.0.9) | تغییرات نسخه ۱.۰.۹ |
 
 > **ارتقا از ۱.۰.۸:** زنجیرهٔ امضای v3 اجازه می‌دهد ۱.۰.۹ روی نسخهٔ قبلی بدون
 > حذف نصب نصب شود. کلید افشاشده نسخهٔ ۲۴ تا ۳۲ و کلید تازه و مخفی نسخهٔ ۳۳ به
@@ -106,7 +106,7 @@
 
 ### 🧾 آیا این نسخه رسمی است؟
 
-فقط از [صفحهٔ انتشارها](https://github.com/RIX-REZA/aether-private/releases) دانلود کن. هر منبع دیگری ساختِ شخص دیگری است، با هر امضایی که داشته باشد. برای فایل‌های این انتشار دو بررسی در دسترس است:
+فقط از [صفحهٔ انتشارها](https://github.com/RIX-REZA/RIX-AETHER/releases) دانلود کن. هر منبع دیگری ساختِ شخص دیگری است، با هر امضایی که داشته باشد. برای فایل‌های این انتشار دو بررسی در دسترس است:
 
 ۱. **هش.** فایل `SHA256SUMS.txt` همهٔ فایل‌های منتشرشده را پوشش می‌دهد و هر فایل یک فایل کنار `<filename>.sha256` هم دارد. آن را با فایل دانلود‌شده مقایسه کن (`sha256sum -c SHA256SUMS.txt`). این فقط دانلود ناقص یا جابه‌جاشده را می‌گیرد و بس — هر کسی می‌تواند برای فایل خودش هش بگذارد.
 ۲. **امضای اندروید.** دستور `apksigner verify --print-certs RIX-AETHER-Android-Universal.apk` گواهی‌ای را چاپ می‌کند که فایل با آن امضا شده است. این ثابت می‌کند فایل با کلید *دیگری* امضا نشده؛ ولی ثابت نمی‌کند ساختِ ماست: کلید امضا همراه فایل قابل کپی است، پس یک APK جعلی هم می‌تواند همان اثر انگشت را نشان دهد. توضیح کامل تاریخچهٔ کلید و برنامهٔ چرخش آن در [SECURITY.md](SECURITY.md) است.
@@ -326,11 +326,11 @@ RIX پیش از تغییر پروکسی، مقادیر قبلی را ذخیره 
 همه‌چیز با یک ورکفلو ساخته می‌شود: `.github/workflows/release.yml`. اول کامپایل Kotlin و تست‌های واحد اجرا می‌شوند، بعد هستهٔ Native و بستهٔ هر معماری موازی ساخته می‌شوند و انتشار فقط بعد از موفقیت همهٔ معماری‌ها انجام می‌شود.
 
 ```bash
-# ساخت همه‌چیز و انتشار v1.0.10
-gh workflow run release.yml -f release_tag=v1.0.10 -f publish=true
+# ساخت همه‌چیز و انتشار v1.0.9
+gh workflow run release.yml -f release_tag=v1.0.9 -f publish=true
 
 # ساخت همه‌چیز بدون انتشار (آرتیفکت‌ها روی اجرا می‌مانند)
-gh workflow run release.yml -f release_tag=v1.0.10 -f publish=false
+gh workflow run release.yml -f release_tag=v1.0.9 -f publish=false
 ```
 
 | کار | رانر | خروجی |
@@ -352,7 +352,7 @@ gradle :app:assembleRelease -PrixAbis=armeabi-v7a,arm64-v8a
 ویندوز، هر بار یک معماری:
 
 ```powershell
-./windows/scripts/build.ps1 -Runtime win-x64 -Version 1.0.10 -CoreDir core-win-x64 -Installer
+./windows/scripts/build.ps1 -Runtime win-x64 -Version 1.0.9 -CoreDir core-win-x64 -Installer
 ```
 
 مک:
@@ -410,7 +410,7 @@ RIX-AETHER/
 ## 🤝 اعتبارها، مجوز و نام‌گذاری
 
 - **توسعه‌دهنده:** [REZA-RIX](https://github.com/rix-reza)
-- **مخزن کد:** [RIX-REZA / aether-private](https://github.com/RIX-REZA/aether-private)
+- **مخزن کد:** [RIX-REZA / aether-private](https://github.com/RIX-REZA/RIX-AETHER)
 - **Aether:** هسته بالادستی Rust برای WARP / MASQUE از [CluvexStudio](https://github.com/CluvexStudio/Aether).
 - **hev-socks5-tunnel:** پل فضای کاربر برای اتصال TUN به SOCKS5.
 - **Cloudflare WARP:** سرویس شبکه‌ای که اجزای بالادستی با آن ارتباط دارند.
@@ -424,7 +424,7 @@ RIX یک اثر مشتق‌شده است و تحت مجوز **AGPL-3.0-only** م
 <div align="center">
   <strong>RIX-AETHER // ساخته‌شده توسط REZA-RIX</strong><br>
   <sub>برای شبکه‌هایی ساخته شده که به‌سختی کار می‌کنند.</sub><br><br>
-  <a href="https://github.com/RIX-REZA/aether-private/stargazers">⭐ به پروژه ستاره بدهید</a> ·
-  <a href="https://github.com/RIX-REZA/aether-private/issues">🐛 گزارش مشکل</a> ·
-  <a href="https://github.com/RIX-REZA/aether-private/releases">🚀 مشاهده انتشارها</a>
+  <a href="https://github.com/RIX-REZA/RIX-AETHER/stargazers">⭐ به پروژه ستاره بدهید</a> ·
+  <a href="https://github.com/RIX-REZA/RIX-AETHER/issues">🐛 گزارش مشکل</a> ·
+  <a href="https://github.com/RIX-REZA/RIX-AETHER/releases">🚀 مشاهده انتشارها</a>
 </div>

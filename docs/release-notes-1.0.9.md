@@ -1,5 +1,8 @@
 # RIX-AETHER 1.0.9 — Android · Windows · macOS
 
+**This public 1.0.9 is built from the latest private source.** Two corrections ship in it: `windows/src/ui/app.js` no longer contains a generated country list with a raw newline inside `.split(...)` (that syntax error prevented every Windows button from working), and the in-app **core check points at upstream `CluvexStudio/Aether`** and downloads inside the app. No standalone core is published on this release. Scanner (all five engines) is intact. Nothing from the public history was removed.
+
+
 RIX-AETHER is a censorship-resilience client built around the Aether tunnel core.
 1.0.9 is the first release that ships a real Windows Full Tunnel, every Android
 architecture, both Windows architectures that exist in the field, and a macOS

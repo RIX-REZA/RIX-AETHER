@@ -38,7 +38,7 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>CFBundleIdentifier</key><string>com.rix.vpn.macos</string>
   <key>CFBundleExecutable</key><string>RIX</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>${RIX_VERSION:-1.0.10}</string>
+  <key>CFBundleShortVersionString</key><string>${RIX_VERSION:-1.0.9}</string>
   <key>CFBundleVersion</key><string>${RIX_BUILD:-10}</string>
   <key>LSMinimumSystemVersion</key><string>11.0</string>
   <key>LSUIElement</key><true/>
