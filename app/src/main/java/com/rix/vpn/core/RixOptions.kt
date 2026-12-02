@@ -74,6 +74,37 @@ enum class ScanMode(val label: String, val value: String?) {
     IRONCLAD("Ironclad (تست واقعی)", "ironclad")
 }
 
+/**
+ * What a scan mode costs before the core can answer.
+ *
+ * The core probes the edge *before* it opens its SOCKS5 listener, so the time
+ * to first byte is a property of the mode, not of the network: Turbo stops at
+ * the first answer, Ironclad opens a real tunnel and makes a real HTTP request
+ * per candidate. A single 15-second listen timeout -- what 1.0.8 used -- let
+ * Turbo through and declared every other engine dead while it was still
+ * working, which is why only Turbo looked "supported". The budgets below are
+ * deliberately generous: a slow connect is better than a false failure.
+ */
+enum class ScanModeBudget(val listenMs: Long, val probeMs: Long) {
+    TURBO(20_000, 20_000),
+    BALANCED(35_000, 25_000),
+    THOROUGH(70_000, 30_000),
+    VERIFIED(90_000, 35_000),
+    IRONCLAD(180_000, 45_000),
+    DEFAULT(30_000, 25_000);
+
+    companion object {
+        fun of(mode: ScanMode): ScanModeBudget = when (mode) {
+            ScanMode.TURBO -> TURBO
+            ScanMode.BALANCED -> BALANCED
+            ScanMode.THOROUGH -> THOROUGH
+            ScanMode.VERIFIED -> VERIFIED
+            ScanMode.IRONCLAD -> IRONCLAD
+            ScanMode.DEFAULT -> DEFAULT
+        }
+    }
+}
+
 enum class IpFamily(val label: String, val value: String) {
     V4("IPv4", "v4"),
     V6("IPv6", "v6"),
@@ -279,6 +310,12 @@ data class RixOptions(
     val fragmentDelay: String = "",
     val scanMode: ScanMode = ScanMode.DEFAULT,
     val ironclad: Boolean = false,
+    /**
+     * Apply conservative per-carrier MTU/fragmentation/scan defaults on a
+     * mobile connection. On by default; switching it off leaves every value
+     * exactly as the user set it.
+     */
+    val smartCarrier: Boolean = true,
     val perf: PerfProfile = PerfProfile.MEDIUM,
     val logLevel: LogLevel = LogLevel.INFO,
     val ech: String = "",
@@ -290,6 +327,10 @@ data class RixOptions(
     val splitMode: SplitMode = SplitMode.ALL,
     val splitApps: List<String> = emptyList()
 ) {
+
+    /** How long this mode may take to bind its listener, and to carry traffic. */
+    val listenBudgetMs: Long get() = ScanModeBudget.of(scanMode).listenMs
+    val probeBudgetMs: Long get() = ScanModeBudget.of(scanMode).probeMs
 
     /** The tunnel's own address inside the TUN; hev needs it to match. */
     val tunnelIpv4: String get() = "10.87.0.2"
@@ -630,6 +671,7 @@ data class RixOptions(
         put("fragmentDelay", fragmentDelay)
         put("scanMode", scanMode.name)
         put("ironclad", ironclad)
+        put("smartCarrier", smartCarrier)
         put("perf", perf.name)
         put("logLevel", logLevel.name)
         put("ech", ech)
@@ -679,6 +721,7 @@ data class RixOptions(
                     fragmentDelay = o.optString("fragmentDelay", base.fragmentDelay),
                     scanMode = o.optEnum("scanMode", ScanMode.entries, base.scanMode),
                     ironclad = o.optBoolean("ironclad", base.ironclad),
+                    smartCarrier = o.optBoolean("smartCarrier", base.smartCarrier),
                     perf = o.optEnum("perf", PerfProfile.entries, base.perf),
                     logLevel = o.optEnum("logLevel", LogLevel.entries, base.logLevel),
                     ech = o.optString("ech", base.ech),

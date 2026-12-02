@@ -1,98 +1,98 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-label="RIX — Android and Windows client for the Aether WARP / MASQUE core">
-  <title>RIX</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="320" viewbox="0 0 1200 320" role="img" aria-label="rix — android and windows client for the aether warp / masque core">
+  <title>rix</title>
 
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#07090F"/>
-      <stop offset="55%" stop-color="#0B0E17"/>
-      <stop offset="100%" stop-color="#10141F"/>
-    </linearGradient>
+    <lineargradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#05070f"/>
+      <stop offset="55%" stop-color="#070b14"/>
+      <stop offset="100%" stop-color="#0d1324"/>
+    </lineargradient>
 
-    <radialGradient id="wellV" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.34"/>
-      <stop offset="70%" stop-color="#38BDF8" stop-opacity="0.05"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </radialGradient>
+    <radialgradient id="wellv" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7ad8ff" stop-opacity="0.34"/>
+      <stop offset="70%" stop-color="#7ad8ff" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#7ad8ff" stop-opacity="0"/>
+    </radialgradient>
 
-    <radialGradient id="wellT" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#2BD9C4" stop-opacity="0.24"/>
-      <stop offset="100%" stop-color="#2BD9C4" stop-opacity="0"/>
-    </radialGradient>
+    <radialgradient id="wellt" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#53a6ff" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#53a6ff" stop-opacity="0"/>
+    </radialgradient>
 
-    <radialGradient id="logoGlow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.38"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </radialGradient>
+    <radialgradient id="logoglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7ad8ff" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#7ad8ff" stop-opacity="0"/>
+    </radialgradient>
 
-    <linearGradient id="ringTop" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#0EA5E9"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
-    </linearGradient>
+    <lineargradient id="ringtop" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#2f8ce8"/>
+      <stop offset="100%" stop-color="#7ad8ff"/>
+    </lineargradient>
 
-    <linearGradient id="ringBottom" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#2BD9C4"/>
-      <stop offset="100%" stop-color="#12A08F"/>
-    </linearGradient>
+    <lineargradient id="ringbottom" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#53a6ff"/>
+      <stop offset="100%" stop-color="#3b5bff"/>
+    </lineargradient>
 
-    <linearGradient id="bolt" x1="0.1" y1="1" x2="0.9" y2="0">
-      <stop offset="0%" stop-color="#2BD9C4"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
-    </linearGradient>
+    <lineargradient id="bolt" x1="0.1" y1="1" x2="0.9" y2="0">
+      <stop offset="0%" stop-color="#53a6ff"/>
+      <stop offset="100%" stop-color="#7ad8ff"/>
+    </lineargradient>
 
-    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#ECEEF6"/>
-      <stop offset="70%" stop-color="#ECEEF6"/>
-      <stop offset="100%" stop-color="#38BDF8"/>
-    </linearGradient>
+    <lineargradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#edf3ff"/>
+      <stop offset="70%" stop-color="#edf3ff"/>
+      <stop offset="100%" stop-color="#7ad8ff"/>
+    </lineargradient>
 
-    <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#38BDF8"/>
-      <stop offset="50%" stop-color="#2BD9C4"/>
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
-    </linearGradient>
+    <lineargradient id="bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7ad8ff"/>
+      <stop offset="50%" stop-color="#53a6ff"/>
+      <stop offset="100%" stop-color="#7ad8ff" stop-opacity="0"/>
+    </lineargradient>
   </defs>
 
   <rect width="1200" height="320" rx="28" fill="url(#bg)"/>
-  <rect width="1200" height="320" rx="28" fill="none" stroke="#232A3C"/>
+  <rect width="1200" height="320" rx="28" fill="none" stroke="#23304b"/>
 
   <!-- ambient wells, the same decoration the app draws behind its screens -->
-  <ellipse cx="120" cy="60" rx="440" ry="300" fill="url(#wellV)"/>
-  <ellipse cx="1130" cy="290" rx="420" ry="280" fill="url(#wellT)"/>
+  <ellipse cx="120" cy="60" rx="440" ry="300" fill="url(#wellv)"/>
+  <ellipse cx="1130" cy="290" rx="420" ry="280" fill="url(#wellt)"/>
 
   <!-- watermark rings -->
   <g fill="none">
-    <circle cx="1010" cy="160" r="212" stroke="#38BDF8" stroke-opacity="0.10"/>
-    <circle cx="1010" cy="160" r="150" stroke="#2BD9C4" stroke-opacity="0.09"/>
-    <circle cx="1010" cy="160" r="92"  stroke="#ECEEF6" stroke-opacity="0.05"/>
+    <circle cx="1010" cy="160" r="212" stroke="#7ad8ff" stroke-opacity="0.10"/>
+    <circle cx="1010" cy="160" r="150" stroke="#53a6ff" stroke-opacity="0.09"/>
+    <circle cx="1010" cy="160" r="92"  stroke="#edf3ff" stroke-opacity="0.05"/>
   </g>
 
-  <!-- the RIX mark: sweep ring, dark well, bolt -->
+  <!-- the rix mark: sweep ring, dark well, bolt -->
   <g>
-    <path d="M88 160 A62 62 0 0 1 212 160" fill="none" stroke="url(#ringTop)" stroke-width="8" stroke-linecap="round"/>
-    <path d="M212 160 A62 62 0 0 1 88 160" fill="none" stroke="url(#ringBottom)" stroke-width="8" stroke-linecap="round"/>
-    <circle cx="150" cy="160" r="58" fill="#0B0E17"/>
-    <circle cx="150" cy="160" r="55" fill="url(#logoGlow)"/>
-    <path d="M161.22 131.62 L134.82 163.96 L149.34 163.96 L140.10 189.04 L165.84 154.72 L151.32 154.72 Z"
+    <path d="m88 160 a62 62 0 0 1 212 160" fill="none" stroke="url(#ringtop)" stroke-width="8" stroke-linecap="round"/>
+    <path d="m212 160 a62 62 0 0 1 88 160" fill="none" stroke="url(#ringbottom)" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="150" cy="160" r="58" fill="#070b14"/>
+    <circle cx="150" cy="160" r="55" fill="url(#logoglow)"/>
+    <path d="m161.22 131.62 l134.82 163.96 l149.34 163.96 l140.10 189.04 l165.84 154.72 l151.32 154.72 z"
           fill="url(#bolt)"/>
   </g>
 
   <!-- wordmark -->
-  <text x="252" y="152" font-family="'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif"
-        font-size="96" font-weight="800" letter-spacing="6" fill="url(#word)">RIX</text>
+  <text x="252" y="152" font-family="'segoe ui', inter, roboto, helvetica, arial, sans-serif"
+        font-size="96" font-weight="800" letter-spacing="6" fill="url(#word)">rix</text>
 
-  <text x="252" y="200" font-family="'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif"
-        font-size="25" fill="#8D93A8">Android + Windows client for the Aether WARP / MASQUE core</text>
+  <text x="252" y="200" font-family="'segoe ui', inter, roboto, helvetica, arial, sans-serif"
+        font-size="25" fill="#8c9ab8">android + windows client for the aether warp / masque core</text>
 
   <!-- capability chips -->
-  <g font-family="'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="15">
-    <rect x="252" y="230" width="233" height="34" rx="17" fill="#10141F" stroke="#232A3C"/>
-    <text x="368" y="252" text-anchor="middle" fill="#ECEEF6">MASQUE · HTTP/3 + HTTP/2</text>
+  <g font-family="'segoe ui', inter, roboto, helvetica, arial, sans-serif" font-size="15">
+    <rect x="252" y="230" width="233" height="34" rx="17" fill="#0d1324" stroke="#23304b"/>
+    <text x="368" y="252" text-anchor="middle" fill="#edf3ff">masque · http/3 + http/2</text>
 
-    <rect x="497" y="230" width="216" height="34" rx="17" fill="#10141F" stroke="#232A3C"/>
-    <text x="605" y="252" text-anchor="middle" fill="#ECEEF6">WireGuard · Gool · MiM</text>
+    <rect x="497" y="230" width="216" height="34" rx="17" fill="#0d1324" stroke="#23304b"/>
+    <text x="605" y="252" text-anchor="middle" fill="#edf3ff">wireguard · gool · mim</text>
 
-    <rect x="725" y="230" width="118" height="34" rx="17" fill="#10141F" stroke="#232A3C"/>
-    <text x="784" y="252" text-anchor="middle" fill="#38BDF8">AGPL-3.0</text>
+    <rect x="725" y="230" width="118" height="34" rx="17" fill="#0d1324" stroke="#23304b"/>
+    <text x="784" y="252" text-anchor="middle" fill="#7ad8ff">agpl-3.0</text>
   </g>
 
   <rect x="0" y="313" width="1200" height="7" rx="3" fill="url(#bar)"/>

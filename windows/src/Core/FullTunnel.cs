@@ -1,5 +1,8 @@
 using System.Diagnostics;
+using System.Net;
 using System.Net.NetworkInformation;
+using System.Net.Sockets;
+using System.Runtime.InteropServices;
 using System.Security.Principal;
 using System.Text;
 
@@ -71,8 +74,8 @@ public sealed class FullTunnelOptions
     public int Mtu { get; set; } = 1400;
     public int SocksPort { get; set; } = 1819;
 
-    /// <summary>Block outbound traffic if the tunnel drops. Off by default:
-    /// a kill switch that is wrong is worse than the leak it prevents.</summary>
+    /// <summary>Fail closed: if the tunnel drops, the physical adapters are
+    /// disabled so no packet can leave outside it. Off by default.</summary>
     public bool KillSwitch { get; set; }
 
     /// <summary>Addresses that keep using the physical route.</summary>
@@ -83,37 +86,72 @@ public sealed class FullTunnelOptions
 /// Full Tunnel: a Wintun adapter with the machine's default route pointed at
 /// it, and hev-socks5-tunnel carrying the packets to the local SOCKS listener.
 ///
-/// Honest limits, also in the Persian README:
-///  * The helper and Wintun are not shipped in this build. Without them the
-///    mode reports itself unavailable instead of pretending to work.
-///  * The route/DNS/kill-switch code cannot be exercised on a Linux build
-///    machine. It is written against documented Windows commands and is marked
-///    experimental until it is run on Windows.
-///  * Split tunnelling here is address-based. Excluding an application needs a
-///    WFP callout or a per-process proxy, which this build does not ship.
+/// What 1.0.8 got wrong, and what this file does instead:
+///
+///  * It deleted <c>0.0.0.0/0</c> with no interface qualifier on disconnect,
+///    which removes *every* default route, including the physical one. The
+///    machine was left with no internet after turning the tunnel off. Routes
+///    are now added and deleted with <c>if &lt;index&gt;</c>, so only the
+///    tunnel's own default is touched.
+///  * It pointed the default at the TUN and nothing else, so the core's own
+///    outbound traffic (to the WARP edges, to DNS) was routed back into the
+///    tunnel it feeds. A host route for every WARP range and for the physical
+///    DNS servers now keeps the core's traffic on the physical link, which is
+///    the difference between "connected" and a packet loop.
+///  * It configured the adapter with <c>netsh</c> by connection *name* and read
+///    the interface index before the address existed, so on a localized
+///    Windows the command failed or targeted the wrong adapter. hev already
+///    sets the address from the YAML; this file now waits until that address is
+///    actually present and uses the index from the interface itself.
+///  * The kill switch blocked all outbound traffic, including the core's own
+///    sockets, so enabling it guaranteed a dead tunnel. It now fails closed by
+///    disabling the physical adapters when the tunnel drops unexpectedly and
+///    re-enables them on the next start, which is what "no leak" means.
 /// </summary>
 public sealed class FullTunnel : IDisposable
 {
+    /// <summary>
+    /// Every IPv4 range the core dials directly. Traffic to these must bypass
+    /// the tunnel or the core's own connection would re-enter it. The list
+    /// mirrors <c>aether/src/prober.rs</c> and covers MASQUE and WireGuard.
+    /// </summary>
+    private static readonly string[] WARP_RANGES =
+    {
+        "162.159.192.0/24", "162.159.193.0/24", "162.159.195.0/24",
+        "162.159.196.0/24", "162.159.197.0/24", "162.159.198.0/24",
+        "162.159.199.0/24", "162.159.204.0/24",
+        "188.114.96.0/24", "188.114.97.0/24", "188.114.98.0/24", "188.114.99.0/24",
+        "162.159.36.0/24", "162.159.46.0/24",
+        // DNS-over-HTTPS and the one-address resolver the app can fall back to.
+        "1.1.1.1/32", "1.0.0.1/32",
+    };
+
     private readonly FullTunnelOptions _options;
     private readonly Action<string> _log;
     private readonly string _dataDir;
     private Process _helper;
     private bool _routesAdded;
-    private bool _adapterConfigured;
+    private int _tunnelIndex = -1;
+    private string _physicalGateway;
+    private int _physicalInterface = -1;
+    private readonly List<(string Destination, string Mask)> _bypassRoutes = new();
     private bool _killSwitchOn;
-    private string _originalGateway;
-    private int _originalInterface;
+    private readonly string _killMarker;
 
     public FullTunnel(FullTunnelOptions options, string dataDir, Action<string> log = null)
     {
         _options = options;
         _dataDir = dataDir;
         _log = log ?? (_ => { });
+        _killMarker = Path.Combine(dataDir, "tunnel.killswitch");
     }
 
     public bool IsRunning => _helper != null && !_helper.HasExited;
 
     public FullTunnelAvailability Availability => FullTunnelAvailability.Check();
+
+    /// <summary>True while the physical adapters are disabled by the kill switch.</summary>
+    public bool KillSwitchEngaged => _killSwitchOn;
 
     /// <summary>
     /// Starts the helper and routes the machine through it. Returns false with
@@ -126,9 +164,17 @@ public sealed class FullTunnel : IDisposable
 
         try
         {
+            // A marker left by a helper that was killed mid-drop means some
+            // physical adapter may still be disabled. Restore it first.
+            ReleaseKillSwitch();
+
             Directory.CreateDirectory(_dataDir);
             var config = Path.Combine(_dataDir, "hev-tunnel.yml");
             File.WriteAllText(config, BuildConfig(), new UTF8Encoding(false));
+
+            CapturePhysicalRoute();
+            if (_physicalInterface < 0 || string.IsNullOrEmpty(_physicalGateway))
+                return (false, "مسیر فیزیکی پیدا نشد / no physical default route");
 
             _helper = new Process
             {
@@ -150,43 +196,38 @@ public sealed class FullTunnel : IDisposable
             _helper.BeginOutputReadLine();
             _helper.BeginErrorReadLine();
 
-            // The adapter appears asynchronously. Configure it only once it is
-            // there, and fail loudly if it never arrives.
+            // The adapter appears asynchronously, and its address is applied by
+            // hev a moment later. Waiting for the address, not just the name,
+            // is what makes the index usable below.
             var index = await WaitForAdapterAsync(token);
             if (index < 0)
             {
                 Stop();
-                return (false, "آداپتر Wintun ساخته نشد / the Wintun adapter did not appear");
+                return (false, "آداپتر Wintun آماده نشد / the Wintun adapter did not become ready");
             }
+            _tunnelIndex = index;
 
-            Run("netsh", $"interface ipv4 set address name=\"{_options.AdapterName}\" " +
-                         $"static {_options.AdapterAddress} {_options.AdapterMask}");
-            Run("netsh", $"interface ipv4 set subinterface \"{_options.AdapterName}\" " +
-                         $"mtu={_options.Mtu} store=persistent");
-            _adapterConfigured = true;
-
-            CapturePhysicalRoute();
-            if (_options.KillSwitch)
+            if (!AddBypassRoutes())
             {
-                EnableKillSwitch();
+                Stop();
+                return (false, "مسیرهای عبور از تونل ساخته نشد / could not add the bypass routes");
             }
 
-            // The tunnel carries the default route; the SOCKS server itself is
-            // loopback, so it does not recurse. A host route to the endpoint is
-            // added for split addresses and for the physical gateway, so DHCP
-            // and the core's own outbound still work.
-            Run("route", $"add 0.0.0.0 mask 0.0.0.0 {_options.AdapterAddress} " +
-                         $"metric 1 if {index}");
-
-            foreach (var address in _options.SplitTunnelAddresses)
+            // The tunnel carries the default route. An on-link default (next
+            // hop 0.0.0.0) is what a point-to-point Wintun adapter expects:
+            // using the adapter's own address as the gateway is rejected, and
+            // using the physical gateway over the tunnel would send the
+            // packets back out of the physical link.
+            if (!Run("route", $"add 0.0.0.0 mask 0.0.0.0 0.0.0.0 " +
+                              $"metric 1 if {_tunnelIndex}"))
             {
-                if (string.IsNullOrWhiteSpace(address)) continue;
-                if (!string.IsNullOrEmpty(_originalGateway))
-                    Run("route", $"add {address} mask 255.255.255.255 {_originalGateway}");
+                Stop();
+                return (false, "مسیر پیش‌فرض تونل ساخته نشد / could not add the tunnel default route");
             }
-
             _routesAdded = true;
-            _log("tunnel: full tunnel up on " + _options.AdapterName);
+
+            if (_options.KillSwitch) ArmKillSwitch();
+            _log("tunnel: full tunnel up on " + _options.AdapterName + " if " + _tunnelIndex);
             return (true, "");
         }
         catch (Exception ex)
@@ -198,14 +239,9 @@ public sealed class FullTunnel : IDisposable
 
     private string BuildConfig()
     {
-        // The helper's YAML format: tunnel settings, then one SOCKS5 upstream.
-        var split = new StringBuilder();
-        foreach (var address in _options.SplitTunnelAddresses)
-        {
-            if (string.IsNullOrWhiteSpace(address)) continue;
-            split.Append("    - ").Append(address).Append('\n');
-        }
-
+        // hev's schema: tunnel, socks5, misc. `route-exclude` is not a hev key
+        // at all -- 1.0.8 wrote it, hev ignored it, and the bypass routes it
+        // was supposed to create never existed.
         return
             "tunnel:\n" +
             "  name: " + _options.AdapterName + "\n" +
@@ -219,27 +255,118 @@ public sealed class FullTunnel : IDisposable
             "  udp: 'udp'\n" +
             "misc:\n" +
             "  task-stack-size: 20480\n" +
-            (split.Length > 0 ? "  route-exclude:\n" + split : "");
+            "  connect-timeout: 10000\n";
+    }
+
+    /// <summary>
+    /// Adds a host route to the physical gateway and a route for every range
+    /// the core itself dials, all via the physical interface. Without these the
+    /// default route captures the core's own packets and the tunnel loops.
+    /// </summary>
+    private bool AddBypassRoutes()
+    {
+        var ok = true;
+
+        // The gateway must stay reachable on its own link.
+        if (!AddRoute(_physicalGateway, "255.255.255.255", _physicalGateway, _physicalInterface))
+            ok = false;
+
+        foreach (var cidr in WARP_RANGES)
+        {
+            if (!TryParseCidr(cidr, out var network, out var mask)) continue;
+            if (AddRoute(network, mask, _physicalGateway, _physicalInterface))
+                _bypassRoutes.Add((network, mask));
+            else
+                ok = false;
+        }
+
+        // The physical DNS servers. A resolver query that enters the tunnel
+        // cannot be answered, because the answer would have to leave it.
+        foreach (var dns in PhysicalDnsServers())
+        {
+            if (AddRoute(dns.ToString(), "255.255.255.255", _physicalGateway, _physicalInterface))
+            {
+                _bypassRoutes.Add((dns.ToString(), "255.255.255.255"));
+                _log("tunnel: DNS " + dns + " stays on the physical link");
+            }
+        }
+
+        foreach (var address in _options.SplitTunnelAddresses)
+        {
+            if (string.IsNullOrWhiteSpace(address)) continue;
+            if (address.Contains('/'))
+            {
+                if (!TryParseCidr(address, out var network, out var mask)) continue;
+                if (AddRoute(network, mask, _physicalGateway, _physicalInterface))
+                    _bypassRoutes.Add((network, mask));
+            }
+            else if (AddRoute(address, "255.255.255.255", _physicalGateway, _physicalInterface))
+            {
+                _bypassRoutes.Add((address, "255.255.255.255"));
+            }
+        }
+
+        return ok;
+    }
+
+    private bool AddRoute(string destination, string mask, string gateway, int index)
+    {
+        var args = $"{destination} mask {mask} {gateway} metric 5 if {index}";
+        if (Run("route", "add " + args)) return true;
+        // "Object already exists" is what a route left by an interrupted
+        // session looks like. Replace it instead of failing the whole tunnel.
+        Run("route", $"delete {destination} mask {mask} if {index}");
+        return Run("route", "add " + args);
+    }
+
+    /// <summary>Splits "a.b.c.d/nn" into a network address and dotted mask.</summary>
+    private static bool TryParseCidr(string cidr, out string network, out string mask)
+    {
+        network = "";
+        mask = "";
+        var parts = cidr.Split('/');
+        if (parts.Length != 2) return false;
+        if (!IPAddress.TryParse(parts[0], out var address)) return false;
+        if (!int.TryParse(parts[1], out var bits) || bits < 0 || bits > 32) return false;
+
+        var bytes = address.GetAddressBytes();
+        if (bytes.Length != 4) return false;
+        var value = (uint)(bytes[0] << 24 | bytes[1] << 16 | bytes[2] << 8 | bytes[3]);
+        var maskValue = bits == 0 ? 0u : 0xFFFFFFFFu << (32 - bits);
+        var networkValue = value & maskValue;
+
+        network = string.Join('.',
+            (networkValue >> 24) & 0xFF, (networkValue >> 16) & 0xFF,
+            (networkValue >> 8) & 0xFF, networkValue & 0xFF);
+        mask = string.Join('.',
+            (maskValue >> 24) & 0xFF, (maskValue >> 16) & 0xFF,
+            (maskValue >> 8) & 0xFF, maskValue & 0xFF);
+        return true;
     }
 
     private async Task<int> WaitForAdapterAsync(CancellationToken token)
     {
-        for (var i = 0; i < 40; i++)
+        for (var i = 0; i < 80; i++)
         {
             token.ThrowIfCancellationRequested();
+            if (_helper is { HasExited: true }) return -1;
+
             var nic = NetworkInterface.GetAllNetworkInterfaces()
                 .FirstOrDefault(n => n.Name.Equals(_options.AdapterName, StringComparison.OrdinalIgnoreCase));
             if (nic != null)
             {
                 try
                 {
-                    // The IPv4 properties index is what route.exe wants; the
-                    // interface name is not enough on a localized Windows.
-                    return nic.GetIPProperties().GetIPv4Properties()?.Index ?? -1;
+                    // Ready means the address hev configured is on the adapter,
+                    // not merely that the adapter exists.
+                    var hasAddress = nic.GetIPProperties().UnicastAddresses
+                        .Any(a => a.Address.ToString() == _options.AdapterAddress);
+                    if (hasAddress)
+                        return nic.GetIPProperties().GetIPv4Properties()?.Index ?? -1;
                 }
                 catch
                 {
-                    return -1;
+                    // The properties can throw while the adapter is coming up.
                 }
             }
             await Task.Delay(250, token);
@@ -247,69 +374,192 @@ public sealed class FullTunnel : IDisposable
         return -1;
     }
 
+    /// <summary>
+    /// Asks Windows which interface it would use for an arbitrary public
+    /// address, then takes that interface's gateway. Enumerating adapters and
+    /// guessing from speed picked Hyper-V switches; the routing table does not.
+    /// </summary>
     private void CapturePhysicalRoute()
     {
-        // Best effort. If this fails the tunnel still comes up; the host route
-        // to the physical gateway is a refinement, not a requirement.
+        try
+        {
+            // GetBestInterface wants the destination in network byte order.
+            var best = BitConverter.ToUInt32(new byte[] { 8, 8, 8, 8 }, 0);
+            if (GetBestInterface(best, out var index) == 0)
+            {
+                var nic = NetworkInterface.GetAllNetworkInterfaces()
+                    .FirstOrDefault(n => (n.GetIPProperties().GetIPv4Properties()?.Index ?? -1) == (int)index);
+                var gateway = nic?.GetIPProperties().GatewayAddresses
+                    .Select(g => g.Address)
+                    .FirstOrDefault(a => a != null && a.AddressFamily == AddressFamily.InterNetwork);
+                if (nic != null && gateway != null)
+                {
+                    _physicalInterface = (int)index;
+                    _physicalGateway = gateway.ToString();
+                    _log($"tunnel: physical gateway {_physicalGateway} if {_physicalInterface} ({nic.Name})");
+                    return;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            _log("tunnel: best-interface lookup failed — " + ex.Message);
+        }
+
+        // Fallback: the first up adapter with a gateway that is not ours.
+        try
+        {
+            foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (nic.OperationalStatus != OperationalStatus.Up) continue;
+                if (nic.NetworkInterfaceType is NetworkInterfaceType.Loopback or NetworkInterfaceType.Tunnel) continue;
+                if (nic.Name.Equals(_options.AdapterName, StringComparison.OrdinalIgnoreCase)) continue;
+
+                var properties = nic.GetIPProperties();
+                var gateway = properties.GatewayAddresses
+                    .Select(g => g.Address)
+                    .FirstOrDefault(a => a != null && a.AddressFamily == AddressFamily.InterNetwork);
+                if (gateway == null) continue;
+                var index = properties.GetIPv4Properties()?.Index ?? -1;
+                if (index < 0) continue;
+
+                _physicalInterface = index;
+                _physicalGateway = gateway.ToString();
+                _log($"tunnel: physical gateway {_physicalGateway} if {_physicalInterface} ({nic.Name}, fallback)");
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            _log("tunnel: physical route detection failed — " + ex.Message);
+        }
+    }
+
+    [DllImport("iphlpapi.dll")]
+    private static extern int GetBestInterface(uint destination, out uint bestIndex);
+
+    private List<IPAddress> PhysicalDnsServers()
+    {
+        var result = new List<IPAddress>();
         try
         {
             var nic = NetworkInterface.GetAllNetworkInterfaces()
-                .Where(n => n.OperationalStatus == OperationalStatus.Up)
-                .Where(n => n.NetworkInterfaceType != NetworkInterfaceType.Loopback)
-                .Where(n => !n.Name.Equals(_options.AdapterName, StringComparison.OrdinalIgnoreCase))
-                .OrderByDescending(n => n.Speed)
-                .FirstOrDefault();
-
-            if (nic == null) return;
-            var gateway = nic.GetIPProperties().GatewayAddresses
-                .Select(g => g.Address)
-                .FirstOrDefault(a => a != null && a.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork);
-            _originalGateway = gateway?.ToString();
-            _originalInterface = nic.GetIPProperties().GetIPv4Properties()?.Index ?? 0;
-            if (!string.IsNullOrEmpty(_originalGateway))
-                _log($"tunnel: physical gateway {_originalGateway} if {_originalInterface}");
+                .FirstOrDefault(n => (n.GetIPProperties().GetIPv4Properties()?.Index ?? -1) == _physicalInterface);
+            if (nic == null) return result;
+            foreach (var dns in nic.GetIPProperties().DnsAddresses)
+                if (dns.AddressFamily == AddressFamily.InterNetwork)
+                    result.Add(dns);
         }
         catch
         {
         }
+        return result;
     }
 
-    private void EnableKillSwitch()
+    // ------------------------------------------------------------ kill switch
+
+    /// <summary>
+    /// Arms the fail-closed path: if the helper dies while the tunnel is up,
+    /// <see cref="EngageKillSwitch"/> disables the physical adapters so nothing
+    /// escapes. The list is written before it is used, so a crash mid-way is
+    /// recoverable by the next start.
+    /// </summary>
+    public void ArmKillSwitch()
     {
-        // Two rules: allow loopback and the physical gateway, block the rest.
-        // Removed in Stop even if Start later fails.
-        Run("netsh", "advfirewall firewall delete rule name=\"RIX-KillSwitch\"");
-        Run("netsh", "advfirewall firewall add rule name=\"RIX-KillSwitch\" " +
-                     "dir=out action=block profile=any enable=yes");
+        try
+        {
+            var names = PhysicalAdapters().Select(n => n.Name);
+            File.WriteAllLines(_killMarker, names);
+        }
+        catch (Exception ex)
+        {
+            _log("tunnel: could not arm the kill switch — " + ex.Message);
+            return;
+        }
         _killSwitchOn = true;
     }
 
+    /// <summary>Disables every physical adapter that was recorded when the
+    /// switch was armed. Called on an unexpected tunnel drop.</summary>
+    public void EngageKillSwitch()
+    {
+        if (!File.Exists(_killMarker)) return;
+        _log("tunnel: kill switch engaged — physical adapters are being disabled");
+        foreach (var name in ReadMarker())
+            Run("netsh", $"interface set interface name=\"{name}\" admin=disable");
+        _killSwitchOn = true;
+    }
+
+    /// <summary>Re-enables what <see cref="EngageKillSwitch"/> disabled, and
+    /// clears the marker. Safe to call when nothing was disabled.</summary>
+    public void ReleaseKillSwitch()
+    {
+        if (!File.Exists(_killMarker))
+        {
+            _killSwitchOn = false;
+            return;
+        }
+        foreach (var name in ReadMarker())
+            Run("netsh", $"interface set interface name=\"{name}\" admin=enable");
+        try { File.Delete(_killMarker); } catch { }
+        _killSwitchOn = false;
+    }
+
+    private IEnumerable<string> ReadMarker()
+    {
+        try
+        {
+            return File.ReadAllLines(_killMarker)
+                .Where(l => !string.IsNullOrWhiteSpace(l))
+                .Select(l => l.Trim())
+                .ToList();
+        }
+        catch
+        {
+            return Array.Empty<string>();
+        }
+    }
+
+    private IEnumerable<NetworkInterface> PhysicalAdapters()
+    {
+        foreach (var nic in NetworkInterface.GetAllNetworkInterfaces())
+        {
+            if (nic.NetworkInterfaceType is NetworkInterfaceType.Loopback
+                or NetworkInterfaceType.Tunnel) continue;
+            if (nic.Name.Equals(_options.AdapterName, StringComparison.OrdinalIgnoreCase)) continue;
+            if (nic.OperationalStatus != OperationalStatus.Up) continue;
+            if (nic.GetIPProperties().GetIPv4Properties() is null) continue;
+            // Every live physical link, not only the one that carried the
+            // connect: switching from Wi-Fi to Ethernet must not turn the
+            // kill switch into a suggestion.
+            yield return nic;
+        }
+    }
+
+    /// <summary>
+    /// Tears everything down in the reverse order it was created: bypass
+    /// routes, then the tunnel default (scoped to its own interface), then the
+    /// helper.
+    /// </summary>
     public void Stop()
     {
         try
         {
-            if (_killSwitchOn)
+            if (_routesAdded && _tunnelIndex >= 0)
             {
-                Run("netsh", "advfirewall firewall delete rule name=\"RIX-KillSwitch\"");
-                _killSwitchOn = false;
-            }
-
-            if (_routesAdded)
-            {
-                Run("route", "delete 0.0.0.0 mask 0.0.0.0");
-                foreach (var address in _options.SplitTunnelAddresses)
-                {
-                    if (!string.IsNullOrWhiteSpace(address))
-                        Run("route", $"delete {address} mask 255.255.255.255");
-                }
+                Run("route", $"delete 0.0.0.0 mask 0.0.0.0 if {_tunnelIndex}");
                 _routesAdded = false;
             }
 
-            if (_adapterConfigured)
+            foreach (var (destination, mask) in _bypassRoutes)
             {
-                Run("netsh", $"interface ipv4 set address name=\"{_options.AdapterName}\" source=dhcp");
-                _adapterConfigured = false;
+                var args = $"delete {destination} mask {mask}";
+                if (_physicalInterface >= 0) args += $" if {_physicalInterface}";
+                Run("route", args);
             }
+            _bypassRoutes.Clear();
+
+            if (_killSwitchOn) ReleaseKillSwitch();
         }
         catch (Exception ex)
         {
@@ -326,9 +576,10 @@ public sealed class FullTunnel : IDisposable
         }
         _helper?.Dispose();
         _helper = null;
+        _tunnelIndex = -1;
     }
 
-    private void Run(string file, string arguments)
+    private bool Run(string file, string arguments)
     {
         try
         {
@@ -342,19 +593,26 @@ public sealed class FullTunnel : IDisposable
                 RedirectStandardError = true,
             };
             using var process = Process.Start(info);
-            if (process == null) return;
+            if (process == null) return false;
             if (!process.WaitForExit(15000))
             {
                 try { process.Kill(true); } catch { }
                 _log($"tunnel: {Path.GetFileName(file)} timed out");
-                return;
+                return false;
             }
             if (process.ExitCode != 0)
-                _log($"tunnel: {Path.GetFileName(file)} exited {process.ExitCode}: {process.StandardError.ReadToEnd().Trim()}");
+            {
+                var error = process.StandardError.ReadToEnd().Trim();
+                _log($"tunnel: {Path.GetFileName(file)} exited {process.ExitCode}" +
+                     (error.Length > 0 ? ": " + error : ""));
+                return false;
+            }
+            return true;
         }
         catch (Exception ex)
         {
             _log($"tunnel: {Path.GetFileName(file)} failed — {ex.Message}");
+            return false;
         }
     }
 

@@ -80,6 +80,33 @@ fun ScanMode.label(s: Strings): String = if (!s.en) label else when (this) {
     ScanMode.IRONCLAD -> "Ironclad (real test)"
 }
 
+fun ScanMode.desc(s: Strings): String = when (this) {
+    ScanMode.DEFAULT -> s.s(
+        "هسته خودش بین Turbo و Balanced انتخاب می‌کند؛ برای بیشتر شبکه‌ها همین کافی است.",
+        "The core chooses between Turbo and Balanced; the right default for most networks."
+    )
+    ScanMode.TURBO -> s.s(
+        "سریع‌ترین جست‌وجو؛ چند کاندید اول را می‌آزماید و زود وصل می‌شود، اما روی شبکهٔ شلوغ ممکن است گیت‌وی بهتری را از دست بدهد.",
+        "The fastest search: tests the first few candidates and connects quickly, but may miss a better gateway on a busy network."
+    )
+    ScanMode.BALANCED -> s.s(
+        "تعادل سرعت و دقت؛ تعداد بیشتری آدرس را می‌آزماید و معمولاً پایدارترین انتخاب روی موبایل است.",
+        "A balance of speed and accuracy: probes more addresses and is usually the most stable choice on mobile."
+    )
+    ScanMode.THOROUGH -> s.s(
+        "جست‌وجوی کامل؛ کندتر وصل می‌شود ولی گیت‌وی‌های بیشتری را می‌بیند. مناسب شبکه‌های سخت‌گیر.",
+        "A thorough search: slower to connect but sees more gateways. For strict networks."
+    )
+    ScanMode.VERIFIED -> s.s(
+        "هر کاندید فقط بعد از عبور ترافیک واقعی پذیرفته می‌شود؛ کندتر، اما اتصال اثبات‌شده.",
+        "A candidate is accepted only after real traffic crosses it: slower, but proven."
+    )
+    ScanMode.IRONCLAD -> s.s(
+        "سخت‌گیرترین حالت؛ یک درخواست HTTP واقعی قبل از انتخاب انجام می‌شود. بیشترین زمان، کمترین احتمال خطا.",
+        "The strictest mode: a real HTTP request is made before choosing. Most time, least chance of a false positive."
+    )
+}
+
 fun IpFamily.label(s: Strings): String = if (!s.en) label else when (this) {
     IpFamily.V4 -> "IPv4"
     IpFamily.V6 -> "IPv6"

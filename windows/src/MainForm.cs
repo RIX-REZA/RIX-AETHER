@@ -26,6 +26,9 @@ public sealed class MainForm : Form
     private readonly AppState _state;
     private readonly IpScannerService _scanner = new();
     private readonly CoreSupervisor _core;
+    /// <summary>The same options object the supervisor holds, kept so a saved
+    /// scan mode can raise or lower its connect budget without a rebuild.</summary>
+    private readonly CoreSupervisorOptions _coreOptions = Resilience.Options();
 
     private ToolStripMenuItem _trayToggle;
     private ToolStripMenuItem _trayProxyOff;
@@ -69,7 +72,7 @@ public sealed class MainForm : Form
             CreatePathAsync,
             // Resilience: health checks, fast first retries, exponential
             // backoff after them, and no giving up on its own.
-            Resilience.Options(),
+            _coreOptions,
             new BackoffPolicy(TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(45)))
         {
             // Rotation, not a pin: every attempt asks the pool for its current
@@ -240,6 +243,9 @@ public sealed class MainForm : Form
                             _state.Options = parsed;
                             _state.Save();
                             _scanner.Options = parsed.ToScanOptions();
+                            // A thorough engine is allowed to take longer
+                            // before the attempt is called failed.
+                            _coreOptions.ConnectTimeout = Resilience.ConnectTimeoutFor(parsed.ScanMode);
                             // Psiphon does not use --peer at all: scanning for
                             // it would only waste network and battery.
                             if (parsed.Psiphon) _scanner.Stop();
@@ -324,6 +330,14 @@ public sealed class MainForm : Form
 
             case "checkUpdate":
                 _ = CheckUpdateAsync();
+                break;
+
+            case "coreUpdateCheck":
+                _ = CheckCoreUpdateAsync();
+                break;
+
+            case "coreUpdateInstall":
+                _ = InstallCoreUpdateAsync();
                 break;
 
             case "openUrl":
@@ -706,6 +720,93 @@ public sealed class MainForm : Form
             Send(new JsonObject { ["type"] = "log", ["line"] = "update: " + info.Error });
     }
 
+    // ------------------------------------------------------------ core update
+
+    private static readonly HttpClient UpdateHttp = new()
+    {
+        Timeout = TimeSpan.FromMinutes(5),
+    };
+
+    private CoreRelease _coreRelease;
+
+    /// <summary>
+    /// Asks the release page what core it carries for this architecture. The
+    /// answer is only a proposal; nothing is downloaded until the user presses
+    /// the button that says so.
+    /// </summary>
+    private async Task CheckCoreUpdateAsync()
+    {
+        _coreRelease = await CoreUpdate.CheckAsync(UpdateHttp, CancellationToken.None);
+        Send(new JsonObject
+        {
+            ["type"] = "coreUpdate",
+            ["available"] = _coreRelease.Available,
+            ["version"] = _coreRelease.Version,
+            ["asset"] = _coreRelease.AssetName,
+            ["error"] = _coreRelease.Error,
+            ["page"] = _coreRelease.PageUrl,
+        });
+        if (!string.IsNullOrEmpty(_coreRelease.Error))
+            Send(new JsonObject { ["type"] = "log", ["line"] = "core update: " + _coreRelease.Error });
+    }
+
+    /// <summary>
+    /// Stops the core, replaces it, and starts it again. The old binary is kept
+    /// as <c>aether.exe.bak</c>, and a checksum mismatch aborts before anything
+    /// is moved, so a bad download cannot leave the app without a core.
+    /// </summary>
+    private async Task InstallCoreUpdateAsync()
+    {
+        var release = _coreRelease;
+        if (release == null || !release.Available)
+            release = await CoreUpdate.CheckAsync(UpdateHttp, CancellationToken.None);
+        if (!release.Available)
+        {
+            Send(new JsonObject { ["type"] = "toast", ["text"] = release.Error ?? "no core asset" });
+            return;
+        }
+
+        var wasRunning = _session.Current.Phase == Phase.Running;
+        Send(new JsonObject { ["type"] = "coreUpdate", ["installing"] = true });
+        try
+        {
+            await _core.StopAsync();
+            var path = AetherProcess.Locate()
+                       ?? Path.Combine(AppContext.BaseDirectory, "core", "aether.exe");
+            var directory = Path.GetDirectoryName(path)
+                            ?? Path.Combine(AppContext.BaseDirectory, "core");
+
+            var (ok, message) = await CoreUpdate.InstallAsync(
+                UpdateHttp, release, directory,
+                line => Send(new JsonObject { ["type"] = "log", ["line"] = line }),
+                CancellationToken.None);
+
+            Send(new JsonObject
+            {
+                ["type"] = "coreUpdate",
+                ["installing"] = false,
+                ["available"] = false,
+                ["installed"] = ok,
+                ["version"] = ok ? message : "",
+                ["error"] = ok ? null : message,
+            });
+            Send(new JsonObject
+            {
+                ["type"] = "toast",
+                ["text"] = ok
+                    ? "هسته به‌روز شد / core updated to " + message
+                    : "به‌روزرسانی هسته نشد: " + message,
+            });
+
+            if (ok && wasRunning) _core.Start();
+        }
+        catch (Exception ex)
+        {
+            Send(new JsonObject { ["type"] = "coreUpdate", ["installing"] = false, ["error"] = ex.Message });
+            Send(new JsonObject { ["type"] = "log", ["line"] = "core update failed: " + ex.Message });
+        }
+    }
+
     private async Task ProbeAsync()
     {
         var exit = await _session.RefreshEgressAsync();
@@ -885,7 +986,7 @@ public sealed class MainForm : Form
             // The assembly's own version, which is set in the csproj and is what
             // the installer writes into Apps & Features; the fallback only
             // covers a build that somehow has no assembly version at all.
-            ["version"] = typeof(MainForm).Assembly.GetName().Version?.ToString(3) ?? "1.0.8",
+            ["version"] = typeof(MainForm).Assembly.GetName().Version?.ToString(3) ?? "1.0.10",
             ["core"] = AetherProcess.Locate() ?? "",
             ["psiphon"] = File.Exists(Path.Combine(AppContext.BaseDirectory, "core", "pt", "psiphon-tunnel-core.exe")),
             ["autostart"] = AutoStartEnabled(),

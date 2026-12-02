@@ -1,17 +1,17 @@
 <div align="center">
   <img src="docs/banner.svg" alt="RIX — WARP and MASQUE network client" width="920">
   <h1>RIX-AETHER</h1>
-  <h3>NETWORK CONTROL // ANDROID + WINDOWS</h3>
+  <h3>NETWORK CONTROL // ANDROID · WINDOWS · MACOS</h3>
   <p><strong>A connection is only real when traffic makes it through.</strong></p>
   <p>Developed and maintained by <a href="https://github.com/rix-reza">REZA-RIX</a></p>
 
   <p>
-    <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest"><img src="https://img.shields.io/github/v/release/RIX-REZA/RIX-AETHER?style=for-the-badge&color=18C7B5&label=LATEST%20RELEASE" alt="Latest release"></a>
-    <a href="https://github.com/RIX-REZA/RIX-AETHER/releases"><img src="https://img.shields.io/github/downloads/RIX-REZA/RIX-AETHER/total?style=for-the-badge&color=38BDF8&label=DOWNLOADS" alt="Downloads"></a>
-    <a href="https://github.com/RIX-REZA/RIX-AETHER/actions/workflows/android-rix.yml"><img src="https://img.shields.io/github/actions/workflow/status/RIX-REZA/RIX-AETHER/android-rix.yml?branch=main&style=for-the-badge&label=ANDROID%20CI" alt="Android CI"></a>
+    <a href="https://github.com/RIX-REZA/aether-private/releases/latest"><img src="https://img.shields.io/github/v/release/RIX-REZA/aether-private?style=for-the-badge&color=53A6FF&label=LATEST%20RELEASE" alt="Latest release"></a>
+    <a href="https://github.com/RIX-REZA/aether-private/releases"><img src="https://img.shields.io/github/downloads/RIX-REZA/aether-private/total?style=for-the-badge&color=7AD8FF&label=DOWNLOADS" alt="Downloads"></a>
+    <a href="https://github.com/RIX-REZA/aether-private/actions/workflows/release.yml"><img src="https://img.shields.io/github/actions/workflow/status/RIX-REZA/aether-private/release.yml?branch=main&style=for-the-badge&label=RELEASE%20CI" alt="Release CI"></a>
   </p>
   <p>
-    <a href="README.md"><strong>ENGLISH</strong></a> · <a href="README.fa.md">فارسی</a> · <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest">DOWNLOAD</a> · <a href="https://github.com/rix-reza">DEVELOPER</a>
+    <a href="README.md"><strong>ENGLISH</strong></a> · <a href="README.fa.md">فارسی</a> · <a href="https://github.com/RIX-REZA/aether-private/releases/latest">DOWNLOAD</a> · <a href="https://github.com/rix-reza">DEVELOPER</a>
   </p>
 </div>
 
@@ -31,8 +31,8 @@
     </td>
     <td align="center" width="33%">
       <h3>🖥️ PLATFORMS</h3>
-      <strong>Android + Windows</strong><br>
-      Mobile VPN and a lightweight desktop client.
+      <strong>Android · Windows · macOS</strong><br>
+      Mobile VPN, a desktop tunnel and a menu-bar client.
     </td>
   </tr>
 </table>
@@ -72,55 +72,62 @@
 ## ⚡ DEPLOYMENT ZONE
 
 <div align="center">
-  <a href="https://github.com/RIX-REZA/RIX-AETHER/releases/latest"><img src="https://img.shields.io/badge/GET_THE_LATEST_BUILD-OPEN_RELEASES-18C7B5?style=for-the-badge&logo=github&logoColor=white" alt="Get the latest build"></a>
+  <a href="https://github.com/RIX-REZA/aether-private/releases/latest"><img src="https://img.shields.io/badge/GET_THE_LATEST_BUILD-OPEN_RELEASES-53A6FF?style=for-the-badge&logo=github&logoColor=white" alt="Get the latest build"></a>
 </div>
 
 | Package | Latest published artifact | Notes |
 |:--|:--|:--|
-| **Android · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Android-ARMv7.apk) · 25.8 MiB | 32-bit ARM devices, `armeabi-v7a` |
-| **Android · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Android-ARM64.apk) · 26.2 MiB | 64-bit ARM devices, `arm64-v8a` |
-| **Android · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Android-Universal.apk) · 41.2 MiB | Contains both ARM ABIs; use this if unsure |
-| **Windows 10 · Portable** | [`RIX-AETHER-Windows-10-Portable.zip`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Windows-10-Portable.zip) · 84.4 MiB | Extract and run; data stays in `data\` beside `RIX.exe` |
-| **Windows 11 · Portable** | [`RIX-AETHER-Windows-11-Portable.zip`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Windows-11-Portable.zip) · 84.4 MiB | Byte-identical to the Windows 10 portable; the Windows 11 minimum is enforced by the desktop installer |
-| **Windows 10 · Desktop** | [`RIX-AETHER-Windows-10-Desktop-Setup.exe`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Windows-10-Desktop-Setup.exe) · 76.7 MiB | Per-user installer, Windows 10 1809 (build 17763) or newer |
-| **Windows 11 · Desktop** | [`RIX-AETHER-Windows-11-Desktop-Setup.exe`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/RIX-AETHER-Windows-11-Desktop-Setup.exe) · 76.7 MiB | Per-user installer, Windows 11 (build 22000) or newer |
-| **Checksums** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/RIX-AETHER/releases/download/v1.0.8/SHA256SUMS.txt) | Covers every artifact above; each file also has a `.sha256` sidecar |
-| **Release Notes** | [v1.0.8](https://github.com/RIX-REZA/RIX-AETHER/releases/tag/v1.0.8) | Multi-platform 1.0.8 build |
+| **Android · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-ARMv7.apk) | 32-bit ARM devices, `armeabi-v7a` |
+| **Android · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-ARM64.apk) | 64-bit ARM devices, `arm64-v8a` |
+| **Android · x86_64** | [`RIX-AETHER-Android-x86_64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-x86_64.apk) | Emulators and ChromeOS, `x86_64` |
+| **Android · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-Universal.apk) | Both ARM ABIs; use this if unsure |
+| **Windows x64** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x64-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x64-Desktop-Setup.exe) | Most desktops; Full Tunnel included |
+| **Windows x86** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x86-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x86-Desktop-Setup.exe) | 32-bit Windows 10 |
+| **Windows ARM64** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-ARM64-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-ARM64-Desktop-Setup.exe) | Windows on ARM |
+| **macOS · Apple silicon** | [`RIX-AETHER-macOS-ARM64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-macOS-ARM64.zip) | Menu-bar client, macOS 11+ |
+| **macOS · Intel** | [`RIX-AETHER-macOS-x64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-macOS-x64.zip) | Menu-bar client, macOS 11+ |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/SHA256SUMS.txt) | One manifest plus a `.sha256` beside every file; no standalone core is published here |
+| **Release Notes** | [v1.0.10](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.10) | What changed in 1.0.10 |
+
+> **Upgrading from 1.0.8:** a v3 signing lineage lets 1.0.10 install over the
+> old build without uninstalling. The disclosed key signs API 24–32 and a new,
+> secret-held key signs API 33+ with proof of rotation. See [SECURITY.md](SECURITY.md).
 
 <details>
   <summary><strong>📦 Release integrity · SHA-256</strong></summary>
 
   ```text
-  f88be5e9d935b64ed2aea393c5f1f25345b54087fb36a7cd9be82f3502b93bb7  RIX-AETHER-Android-ARM64.apk
-  a83f807d58046946191e87bfec4833a4713f2d44c79bce66e6e0fbf2ada37fa5  RIX-AETHER-Android-ARMv7.apk
-  23acdec100dd1e01acc5f0ea003ab331f1d463465b0587da78116a627f0a2e8e  RIX-AETHER-Android-Universal.apk
-  f61b43502d9f5737bfa71bc6d9233d68fb8ae81cb7292ddc205bacf427213cf2  RIX-AETHER-Windows-10-Desktop-Setup.exe
-  00154ca28d654e946b5688a3ac43fc35670d73b2105763c883890bdf0d6f84c5  RIX-AETHER-Windows-10-Portable.zip
-  135ec89aaff826ede3e55871f96fce25560a4119041d2f39bd943a9a8d96c4ca  RIX-AETHER-Windows-11-Desktop-Setup.exe
-  00154ca28d654e946b5688a3ac43fc35670d73b2105763c883890bdf0d6f84c5  RIX-AETHER-Windows-11-Portable.zip
+  sha256sum -c SHA256SUMS.txt
   ```
+
+  `SHA256SUMS.txt` is generated from the files actually uploaded to the release,
+  so it is the authoritative list. Each artifact also has a `<filename>.sha256`
+  sidecar, which is what the in-app core updater downloads.
+
 </details>
 
 ### 🧾 Is this build official?
 
-Download from the [releases page](https://github.com/RIX-REZA/RIX-AETHER/releases) and nowhere else. Anything from another source is somebody else's build, however it is signed. Two checks are available for the current multi-platform artifacts:
+Download from the [releases page](https://github.com/RIX-REZA/aether-private/releases) and nowhere else. Anything from another source is somebody else's build, however it is signed. Two checks are available for the current multi-platform artifacts:
 
-1. **Checksum.** `SHA256SUMS.txt` covers all seven published files, and every artifact also has a `<filename>.sha256` sidecar. Compare the file you downloaded (`sha256sum -c SHA256SUMS.txt`). This catches a truncated or swapped download and nothing more — anyone can publish a matching sum for their own file.
-2. **Android signature.** `apksigner verify --print-certs RIX-AETHER-Android-Universal.apk` prints `CN=RIX VPN` and the certificate SHA-256 `dc351af6…`. It proves the file was not signed by some *other* key. It does **not** prove the build is ours: that key has been public since it was committed to this repository, so a forged build can show the same fingerprint. [SECURITY.md](SECURITY.md) is the full account, and the rotation plan in it is what ends this.
+1. **Checksum.** `SHA256SUMS.txt` covers every published file, and every artifact also has a `<filename>.sha256` sidecar. Compare the file you downloaded (`sha256sum -c SHA256SUMS.txt`). This catches a truncated or swapped download and nothing more — anyone can publish a matching sum for their own file.
+2. **Android signature.** `apksigner verify --print-certs RIX-AETHER-Android-Universal.apk` prints the certificate the build was signed with. It proves the file was not signed by some *other* key. It does **not** prove the build is ours: a signing key can be copied along with a build, so a forged APK can show the same fingerprint. [SECURITY.md](SECURITY.md) is the full account of the key history and the rotation plan.
 
-The multi-platform artifacts were built by workflow run `44127338916` of `multi-platform-release.yml` at commit `5504157` (the `v1.0.8` tag) (Android native libraries and signed APKs on Linux, Windows executable and installers on a Windows x64 runner). These files do **not** have GitHub build attestations, so `gh attestation verify` is not available for this set. An attestation issued for an APK from `android-rix.yml` does not cover any file published here.
+All artifacts are built by the single workflow `.github/workflows/release.yml` in this repository: Android native libraries and signed APKs on Linux, Windows executables and installers on Windows runners (x64, x86 and ARM64), and the macOS bundle on a macOS runner. The workflow publishes a release only from its own run; no file is copied from another repository or downloaded pre-built. These files do **not** carry GitHub build attestations, so `gh attestation verify` is not available for this set.
 
 If you redistribute a modified build, [TRADEMARK.md](TRADEMARK.md) lists what has to change first — the name, the application id and the icons. Forking is allowed and this project does not try to prevent it; the name and the artwork are what stay here.
 
 > [!NOTE]
-> Version **1.0.8** fixes the Windows scanner card that could stay on "scanning" after the scan had finished, and makes the Android scanner real: every candidate is probed with TCP and a TLS handshake that includes SNI, with live progress and a ranked list. The first connect never waits for a scan — it always uses the core's own path, and a scanned address is only tried on later attempts after that path fails. The Android home screen is reduced to the header, status, connect orb and two counters; scanner, settings and log live in a hamburger drawer, and a one-time dismissible tip says scanning is optional. Purple and violet accents are gone from both palettes.
+> Version **1.0.10** is the first release with a working Windows Full Tunnel: an unelevated UI starts `RIX-Tunnel.exe` through `runas`, and the helper — not the UI — owns Wintun, the interface-scoped default route and the kill switch. All five scan engines now work, because the connect budget follows the mode instead of a single 15-second window (Turbo 20 s → Ironclad 180 s on Android, 60 s → 300 s on Windows). MASQUE and WireGuard get a per-operator profile (`CarrierProfile`), with MCI, Irancell, Rightel, Shatel and Asiatech tuned individually and the scanned WARP edge injected as `--peer` on retries. Both platforms move to the “aurora” palette, every Psiphon country is selectable, and the app can update its own core from the release it was installed from.
 >
-> Version **1.0.7** rebuilt the interface on both platforms and removed the cause of the Android lag: the engine's traffic counters travelled in the same state as the connection phase, so every reading rebuilt the whole screen. They now live on a flow of their own, and only the session clock and the traffic tiles follow them.
+> Version **1.0.10** also ships every architecture: Android ARMv7, ARM64, x86_64 and Universal; Windows x64, x86 and ARM64 (portable and installer each); and macOS on Apple silicon and Intel, built for the first time.
 >
-> The multi-platform release also ships separate ARMv7, ARM64 and Universal Android APKs, plus Windows 10 and Windows 11 portable and desktop editions. Windows is x64 only: the upstream Aether Windows core used by this version is x86_64, so no Windows ARM64 build is published.
+> Version **1.0.8** fixed the Windows scanner card that could stay on "scanning" after the scan had finished, and made the Android scanner real with TCP + TLS/SNI probes and a ranked list.
 >
 > [!IMPORTANT]
 > Users upgrading from **1.0.2 or older** must uninstall the old build once because those versions used a changing CI debug signature. Builds from **1.0.3 onward** use the fixed signing identity documented in the repository.
+>
+> The macOS bundle is ad-hoc signed and not notarised; the first launch shows the standard "unidentified developer" prompt. iOS builds from this repository only when Apple signing secrets are configured — see the release notes.
 
 ## 🏆 FEATURE UNLOCKS
 
@@ -164,6 +171,11 @@ If you redistribute a modified build, [TRADEMARK.md](TRADEMARK.md) lists what ha
 - 🪜 A stage strip lights each hop on evidence — core, listener, Psiphon, tunnel, exit — so a listener that merely opened a port is never drawn as a tunnel.
 - 🛑 A second tap on the connect button cancels an attempt that is still in flight.
 - 🔒 No account, analytics SDK, ads, telemetry or crash-reporting service is built into the app, as documented by the project.
+- 🧱 **Five scan engines**, each with a connect budget that matches what it does: Turbo, Balanced, Thorough, Verified and Ironclad.
+- 🛡️ **Windows Full Tunnel (x64)** with an interface-scoped default route, bypass routes for the WARP endpoints and a fail-closed kill switch.
+- 📡 **Carrier profiles** for MCI, Irancell, Rightel, Shatel and Asiatech, with a switch to turn the tuning off.
+- 🔄 **In-app updates**: the app checks this repository for a newer build, and can download and verify a newer core.
+- 🌍 **Every Psiphon country**, searchable, on Android and Windows. No beta label.
 
 ## 🧩 TRANSPORT LOADOUT
 
@@ -233,11 +245,17 @@ IDLE → PREPARING → CONNECTING → VERIFYING → RUNNING
 
   | Stage | Budget |
   |:--|--:|
-  | Core opens SOCKS5 | 15 s |
-  | First candidate is verified | 20 s |
-  | Each fallback candidate | 10 s |
+  | Core opens SOCKS5 · Turbo / Balanced / Thorough / Verified / Ironclad | 20 / 35 / 70 / 90 / 180 s |
+  | First candidate is verified | max(mode probe budget, 20 s) |
+  | Each fallback candidate | max(mode probe budget, 10 s) |
+  | Psiphon last hop | 60 s |
   | Single probe | 6 s |
   | Candidates per attempt | 3 |
+
+  The core probes the edge *before* it opens its SOCKS5 listener, so the mode
+  decides how long that takes. A single fixed window — 15 seconds in 1.0.8 —
+  let Turbo through and declared every slower engine dead while it was still
+  working.
 </details>
 
 ## 🎮 TWO OPERATING MODES
@@ -254,17 +272,43 @@ The Windows client uses the same core and transport logic, with a desktop interf
 | Item | Details |
 |:--|:--|
 | Interface | Borderless window drawn by an embedded WebView2 page, with rounded corners where the system provides them; the same stage strip, chart and readings as the phone |
-| Languages and skins | Persian and English, light and dark |
-| Installer | Two per-user setups: Windows 10 1809+ and Windows 11 22000+; no driver and no administrator prompt for the normal install path |
+| Languages and skins | Persian and English, light and dark, in the 1.0.10 aurora palette |
+| Architectures | x64, x86 and ARM64 — app, tunnel helper, core, portable ZIP and installer for each |
+| Installer | Per-user setup; no driver and no administrator prompt for the normal install path |
 | Portable | Extract the ZIP and run `RIX.exe`; with `portable.marker` present, settings and data stay in `data\` beside the executable |
-| Minimum OS | Windows 10 version 1809 (build 17763) for the Windows 10 build; Windows 11 (build 22000) for the Windows 11 build; x64 only |
+| Minimum OS | Windows 10 version 1809 (build 17763) or newer |
 | WebView2 | The installer and portable archive include Microsoft's bootstrapper for machines that do not have it |
-| Psiphon | BETA transport chain |
+| Psiphon | Last-hop egress chain, all 249 countries, searchable |
+| Full Tunnel | **x64 only** — Wintun through the elevated helper; interface-scoped default route, bypass routes and a fail-closed kill switch |
 
 > [!WARNING]
-> The current Windows client configures the **per-user Windows system proxy (WinINET)**; it is not a full-device TUN VPN. Edge, Chrome, Office and other applications that respect the Windows proxy can use it. Firefox needs manual proxy configuration, and applications that open their own network sockets may bypass it. The local SOCKS5 endpoint is available for applications that support manual proxy settings.
+> **Proxy mode** configures the per-user Windows system proxy (WinINET); it is not a full-device tunnel, so Edge, Chrome, Office and other applications that respect the proxy can use it while Firefox and apps that open their own sockets may bypass it. **Full Tunnel** covers the whole device, but needs the one administrator prompt that starts `RIX-Tunnel.exe`. The tunnel helper is x64 only in this release: hev publishes a win64 build, so the x86 and ARM64 packages run in proxy mode and the UI reports Full Tunnel as unavailable rather than opening a mode that cannot work.
+
+The Full Tunnel helper is the only component that runs elevated. It finds the physical adapter with `GetBestInterface` before the tunnel exists, adds the default route on the tunnel interface only, adds explicit bypass routes for the WARP endpoints, the configured DNS servers and the physical gateway, and waits for the adapter address before reporting the tunnel up. If it exits unexpectedly it disables the physical adapters rather than leaving the machine half-routed; the next start re-enables them.
 
 RIX also records the previous proxy values before changing them and restores them after an interrupted session. Its core process is managed with a Windows Job Object so child processes are closed with the app.
+
+## 🍎 MACOS · MENU BAR
+
+| Item | Details |
+|:--|:--|
+| Architectures | Apple silicon (`arm64`) and Intel (`x86_64`) |
+| Minimum macOS | 11 |
+| Shape | Menu-bar item; no Dock icon and no window |
+| Transport | Core on `127.0.0.1:1819` (SOCKS5) and `1820` (HTTP) |
+| System proxy | Optional, set and cleared with `networksetup` through the standard administrator prompt |
+| Full Tunnel | **Not offered.** hev's utun path needs a Network Extension entitlement or root at launch; the build offers the proxy and says so instead of shipping a half-working tunnel |
+| Signing | Ad-hoc signed, not notarised; a downloaded copy shows the usual "unidentified developer" prompt |
+
+## 📱 IOS · SCAFFOLD
+
+The iOS source tree builds only when Apple signing material is configured
+(`APPLE_TEAM_ID`, `APPLE_CERT_P12_B64`, `APPLE_CERT_PASSWORD`,
+`APPLE_PROVISION_PROFILE_B64`). Without those secrets the release workflow skips
+the job and says so in the summary rather than publishing an unsigned `.ipa` iOS
+will refuse to install. The scaffold uses a `NEPacketTunnelProvider` with the
+same core and the same hev bridge as Android; what it needs to ship is an Apple
+Developer account, not more code.
 
 ## 🧪 SYSTEM PROFILE
 
@@ -275,37 +319,59 @@ RIX also records the previous proxy values before changing them and restores the
 | Android tunnel | `VpnService` + `hev` tun2socks + local SOCKS5 |
 | Windows client | .NET desktop application |
 | Android minimum | Android 7.0 · API 24 |
-| Released Android ABIs | `armeabi-v7a` · `arm64-v8a` · Universal (both) |
-| Windows minimum | Windows 10 1809 (build 17763) or Windows 11 (build 22000) · x64 |
+| Released Android ABIs | `armeabi-v7a` · `arm64-v8a` · `x86_64` · Universal (both ARM) |
+| Windows client | .NET 8 self-contained, WebView2 UI |
+| Windows architectures | x64 · x86 · ARM64 |
+| Windows minimum | Windows 10 1809 (build 17763) or newer |
+| macOS architectures | `arm64` · `x86_64` |
+| macOS minimum | macOS 11 |
+| Updates | App and core checks against this repository, checksum-verified |
 | License | AGPL-3.0-only |
 
 ## 🛠️ BUILD LAB
 
-The Android native core is built in CI because its dependencies (including BoringSSL, quiche and boringtun) require cross-compilation with the Android NDK.
+Everything is built by one workflow, `.github/workflows/release.yml`. It runs
+Kotlin compile and unit tests first, then builds each native core and each
+package in parallel, and only publishes after every architecture succeeded.
 
 ```bash
-# Build and validate the multi-platform release without publishing it
-gh workflow run multi-platform-release.yml -f release_tag=v1.0.8 -f publish=false
+# Build everything and publish v1.0.10
+gh workflow run release.yml -f release_tag=v1.0.10 -f publish=true
 
-# For Android-only work, the existing workflow still builds a chosen ABI list
-gh workflow run android-rix.yml -f abis=arm64-v8a,armeabi-v7a
+# Build everything, publish nothing (artifacts stay on the run)
+gh workflow run release.yml -f release_tag=v1.0.10 -f publish=false
 ```
 
-When the native libraries are already present locally:
+| Job | Runner | Produces |
+|:--|:--|:--|
+| `android-check` | Linux | Kotlin compile + unit tests |
+| `android-native` | Linux | `libaether.so`, `libhev-socks5-tunnel.so` per ABI (ARMv7, ARM64, x86_64) |
+| `android-apk` | Linux | Four signed APKs, ABI-verified with `apksigner` |
+| `windows` | Windows | App + helper + core per RID, portable ZIP and installer, PE-verified |
+| `macos` | macOS | `RIX.app` per architecture, zipped |
+| `ios` | macOS | Only when Apple signing secrets exist |
+| `release` | Linux | Renames, checksums, creates or updates the release |
+
+Local Android build, when the native libraries are already present:
 
 ```bash
 gradle :app:assembleRelease -PrixAbis=armeabi-v7a,arm64-v8a
 ```
 
-Windows build outline:
+Windows, one architecture at a time:
 
 ```powershell
-dotnet publish windows/src/Rix.Windows.csproj -c Release -o windows/publish
-ISCC.exe /DOutputBaseFilename=RIX-AETHER-Windows-10-Desktop-Setup /DMinWindows=10.0.17763 windows\installer\Rix.iss
-ISCC.exe /DOutputBaseFilename=RIX-AETHER-Windows-11-Desktop-Setup /DMinWindows=10.0.22000 windows\installer\Rix.iss
+./windows/scripts/build.ps1 -Runtime win-x64 -Version 1.0.10 -CoreDir core-win-x64 -Installer
 ```
 
-See the [multi-platform release workflow](.github/workflows/multi-platform-release.yml), [Android workflow](.github/workflows/android-rix.yml) and [Windows workflow](.github/workflows/windows-rix.yml) for the complete CI build process.
+macOS:
+
+```bash
+./macos/build.sh core-arm64 - dist/arm64 arm64
+```
+
+The workflow is the source of truth for versions, the pinned Aether commit
+(`v2.4.0`, `d58f9d56…`) and hev (`2.19.3`).
 
 ## 🧯 MISSION SUPPORT
 
@@ -336,11 +402,13 @@ A VPN necessarily sends traffic to the configured upstream endpoint. Review the 
 
 ```text
 RIX-AETHER/
-├── .github/workflows/       Multi-platform release + Android and Windows CI
+├── .github/workflows/       One release workflow: Android, Windows, macOS, iOS
 ├── app/src/main/cpp/        JNI bridge and native build files
 ├── app/src/main/java/       Kotlin app, core, services and UI
-├── docs/                    README artwork and architecture diagrams
-├── windows/                 Windows desktop client and installer
+├── docs/                    README artwork, architecture diagrams, release notes
+├── ios/                     iOS scaffold (gated on Apple signing)
+├── macos/                   Menu-bar client and bundle builder
+├── windows/                 Windows desktop client, tunnel helper and installer
 ├── LICENSE                  AGPL-3.0-only
 ├── NOTICE                   attribution and trademark notices
 ├── SECURITY.md              the disclosed signing key, and what is being done
@@ -352,7 +420,7 @@ RIX-AETHER/
 ## 🤝 CREDITS, LICENSE & NAMING
 
 - **Developer:** [REZA-RIX](https://github.com/rix-reza)
-- **Source repository:** [RIX-REZA / RIX-AETHER](https://github.com/RIX-REZA/RIX-AETHER)
+- **Source repository:** [RIX-REZA / aether-private](https://github.com/RIX-REZA/aether-private)
 - **Aether:** upstream Rust WARP / MASQUE core by [CluvexStudio](https://github.com/CluvexStudio/Aether).
 - **hev-socks5-tunnel:** userspace TUN-to-SOCKS5 bridge.
 - **Cloudflare WARP:** network service used by the upstream components.
@@ -366,7 +434,7 @@ This project's own name and artwork are covered by [TRADEMARK.md](TRADEMARK.md),
 <div align="center">
   <strong>RIX-AETHER // BUILT BY REZA-RIX</strong><br>
   <sub>Built for networks that fight back.</sub><br><br>
-  <a href="https://github.com/RIX-REZA/RIX-AETHER/stargazers">⭐ Star the project</a> ·
-  <a href="https://github.com/RIX-REZA/RIX-AETHER/issues">🐛 Report an issue</a> ·
-  <a href="https://github.com/RIX-REZA/RIX-AETHER/releases">🚀 View releases</a>
+  <a href="https://github.com/RIX-REZA/aether-private/stargazers">⭐ Star the project</a> ·
+  <a href="https://github.com/RIX-REZA/aether-private/issues">🐛 Report an issue</a> ·
+  <a href="https://github.com/RIX-REZA/aether-private/releases">🚀 View releases</a>
 </div>

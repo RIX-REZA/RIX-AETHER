@@ -8,7 +8,7 @@
     <!-- Shown in the app's About screen and in the exe's properties, so it has
          to agree with AppVersion in the installer script. Left to the default it
          would say 1.0.0 while Apps & Features said 1.0.8. -->
-    <Version>1.0.8</Version>
+    <Version>1.0.10</Version>
     <RootNamespace>Rix.Windows</RootNamespace>
     <ApplicationIcon>Assets\rix.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
@@ -32,7 +32,7 @@
          bugs" on a fresh Windows box. Trimming is off because WinForms uses
          reflection heavily and a trimmed build fails at run time, not at build
          time. -->
-    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <RuntimeIdentifier Condition="'$(RuntimeIdentifier)' == ''">win-x64</RuntimeIdentifier>
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>

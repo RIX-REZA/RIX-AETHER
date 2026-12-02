@@ -1,5 +1,7 @@
 package com.rix.vpn.core
 
+import android.content.Context
+
 /**
  * Plain JNI surface for the prebuilt libraries.
  *
@@ -16,12 +18,40 @@ object NativeBridge {
     var loadError: String? = null
         private set
 
+    /** Absolute path of a core installed by [Updater], or null for the one
+     * packaged in the APK. Read once per process: the library is loaded lazily,
+     * and a reload under a live tunnel would unload code that is executing. */
+    @Volatile
+    private var overridePath: String? = null
+
+    @Volatile
+    private var overrideApplied = false
+
+    /** Called once from the application, before anything touches the core. */
+    fun init(context: Context) {
+        overridePath = Updater.coreOverridePath(context)
+        if (overridePath != null) {
+            android.util.Log.i("RIX", "core override: $overridePath")
+        }
+    }
+
+    /** The core this process will actually load, for the diagnostics card. */
+    val activeCorePath: String?
+        get() = overridePath
+
     /** Loads librixjni.so once and reports the result. */
     @Synchronized
     fun ensureLoaded(): Boolean {
         if (loaded) return true
         return try {
             System.loadLibrary("rixjni")
+            // The path has to reach the bridge after librixjni is loaded and
+            // before the first dlopen, which is why it is set here rather than
+            // in a constructor somewhere.
+            overridePath?.let {
+                nativeSetCorePath(it)
+                overrideApplied = true
+            }
             loaded = true
             loadError = null
             true
@@ -44,6 +74,11 @@ object NativeBridge {
 
     @JvmStatic
     private external fun nativeDiagnostics(): String
+
+    /** Tells the bridge which libaether.so to dlopen. Must precede the first
+     * core call; it is not a live-swap. */
+    @JvmStatic
+    private external fun nativeSetCorePath(path: String?)
 }
 
 /** Aether core — every call is JSON in, JSON out. */

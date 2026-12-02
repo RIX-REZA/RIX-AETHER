@@ -32,7 +32,7 @@ const T = {
     running: 'متصل', connecting: 'در حال اتصال', starting: 'آمادهسازی',
     stopping: 'در حال قطع', error: 'خطا',
     proxyOn: 'پروکسی سیستم روشن', proxyOff: 'پروکسی سیستم خاموش',
-    socks: 'پورت', beta: 'بتا',
+    socks: 'پورت',
     lang: 'زبان', theme: 'پوسته', dark: 'تیره', light: 'روشن',
     minTray: 'بستن به سینی سیستم',
     autostart: 'اجرا با ویندوز',
@@ -70,7 +70,7 @@ const T = {
     running: 'Connected', connecting: 'Connecting', starting: 'Preparing',
     stopping: 'Disconnecting', error: 'Error',
     proxyOn: 'System proxy on', proxyOff: 'System proxy off',
-    socks: 'Port', beta: 'BETA',
+    socks: 'Port',
     lang: 'Language', theme: 'Theme', dark: 'Dark', light: 'Light',
     minTray: 'Close to the tray',
     autostart: 'Start with Windows',
@@ -115,12 +115,48 @@ const TRANSPORTS = [
 ];
 
 const SCANS = [
-  { v: 'DEFAULT', fa: 'پیشفرض هسته', en: 'Core default' },
-  { v: 'TURBO', fa: 'Turbo — سریعترین', en: 'Turbo — fastest' },
-  { v: 'BALANCED', fa: 'Balanced', en: 'Balanced' },
-  { v: 'THOROUGH', fa: 'Thorough — کامل', en: 'Thorough' },
-  { v: 'VERIFIED', fa: 'Verified', en: 'Verified' },
-  { v: 'IRONCLAD', fa: 'Ironclad — تست واقعی', en: 'Ironclad — real test' },
+  {
+    v: 'DEFAULT', fa: 'پیش‌فرض هسته', en: 'Core default',
+    hint: {
+      fa: 'هسته خودش بین Turbo و Balanced انتخاب می‌کند.',
+      en: 'The core chooses between Turbo and Balanced.',
+    },
+  },
+  {
+    v: 'TURBO', fa: 'Turbo — سریع‌ترین', en: 'Turbo — fastest',
+    hint: {
+      fa: 'در اولین کاندیدی که جواب بدهد می‌ایستد. سریع‌ترین، ولی ممکن است گیت‌وی بهتری را از دست بدهد.',
+      en: 'Stops at the first candidate that answers: fastest, but may miss a better gateway.',
+    },
+  },
+  {
+    v: 'BALANCED', fa: 'Balanced', en: 'Balanced',
+    hint: {
+      fa: 'تعادل سرعت و دقت؛ معمولاً پایدارترین انتخاب روی موبایل.',
+      en: 'A balance of speed and accuracy; usually the most stable choice on mobile.',
+    },
+  },
+  {
+    v: 'THOROUGH', fa: 'Thorough — کامل', en: 'Thorough',
+    hint: {
+      fa: 'کاندیدهای بیشتری را می‌آزماید. دیرتر وصل می‌شود، ولی روی شبکهٔ سخت‌گیر بهتر جواب می‌دهد.',
+      en: 'Probes more candidates: slower to connect, better on strict networks.',
+    },
+  },
+  {
+    v: 'VERIFIED', fa: 'Verified', en: 'Verified',
+    hint: {
+      fa: 'هر کاندید فقط بعد از عبور ترافیک واقعی پذیرفته می‌شود؛ کندتر، اما اتصال اثبات‌شده.',
+      en: 'A candidate is accepted only after real traffic crosses it: slower, but proven.',
+    },
+  },
+  {
+    v: 'IRONCLAD', fa: 'Ironclad — تست واقعی', en: 'Ironclad — real test',
+    hint: {
+      fa: 'سخت‌گیرترین حالت: یک درخواست HTTP واقعی قبل از انتخاب. بیشترین زمان، کمترین احتمال خطا.',
+      en: 'The strictest mode: a real HTTP request before choosing. Most time, least chance of a false positive.',
+    },
+  },
 ];
 
 const IP_FAMILY = [
@@ -155,12 +191,301 @@ const REGIONS = [
   { v: 'PL', fa: 'لهستان', en: 'Poland' },
   { v: 'RO', fa: 'رومانی', en: 'Romania' },
   { v: 'TR', fa: 'ترکیه', en: 'Türkiye' },
-  { v: 'AE', fa: 'امارات', en: 'UAE' },
-  { v: 'US', fa: 'آمریکا', en: 'United States' },
+  { v: 'AE', fa: 'امارات متحدهٔ عربی', en: 'United Arab Emirates' },
+  { v: 'US', fa: 'ایالات متحده', en: 'United States' },
   { v: 'CA', fa: 'کانادا', en: 'Canada' },
   { v: 'SG', fa: 'سنگاپور', en: 'Singapore' },
   { v: 'JP', fa: 'ژاپن', en: 'Japan' },
+  { v: 'IN', fa: 'هند', en: 'India' },
+  { v: 'RU', fa: 'روسیه', en: 'Russia' },
+  { v: 'AZ', fa: 'جمهوری آذربایجان', en: 'Azerbaijan' },
+  { v: 'IQ', fa: 'عراق', en: 'Iraq' },
+  { v: 'OM', fa: 'عمان', en: 'Oman' },
+  { v: 'QA', fa: 'قطر', en: 'Qatar' },
+  { v: 'KW', fa: 'کویت', en: 'Kuwait' },
+  { v: 'BH', fa: 'بحرین', en: 'Bahrain' },
+  { v: 'SA', fa: 'عربستان سعودی', en: 'Saudi Arabia' },
+  { v: 'GE', fa: 'گرجستان', en: 'Georgia' },
+  { v: 'AM', fa: 'ارمنستان', en: 'Armenia' },
+  { v: 'FI', fa: 'فنلاند', en: 'Finland' },
+  { v: 'NO', fa: 'نروژ', en: 'Norway' },
+  { v: 'DK', fa: 'دانمارک', en: 'Denmark' },
+  { v: 'ES', fa: 'اسپانیا', en: 'Spain' },
+  { v: 'IT', fa: 'ایتالیا', en: 'Italy' },
+  { v: 'BE', fa: 'بلژیک', en: 'Belgium' },
+  { v: 'CZ', fa: 'چک', en: 'Czechia' },
+  { v: 'HU', fa: 'مجارستان', en: 'Hungary' },
+  { v: 'RS', fa: 'صربستان', en: 'Serbia' },
+  { v: 'BG', fa: 'بلغارستان', en: 'Bulgaria' },
+  { v: 'GR', fa: 'یونان', en: 'Greece' },
+  { v: 'UA', fa: 'اوکراین', en: 'Ukraine' },
+  { v: 'KZ', fa: 'قزاقستان', en: 'Kazakhstan' },
+  { v: 'PK', fa: 'پاکستان', en: 'Pakistan' },
+  { v: 'CN', fa: 'چین', en: 'China' },
+  { v: 'HK', fa: 'هنگ‌کنگ، منطقهٔ ویژهٔ اداری چین', en: 'Hong Kong SAR China' },
+  { v: 'KR', fa: 'کرهٔ جنوبی', en: 'South Korea' },
+  { v: 'AU', fa: 'استرالیا', en: 'Australia' },
+  { v: 'BR', fa: 'برزیل', en: 'Brazil' },
+  { v: 'ZA', fa: 'افریقای جنوبی', en: 'South Africa' },
 ];
+/* Every ISO 3166-1 country, as code|Persian|English. The chips above are
+   only the common exits; the select next to them exposes the whole list. */
+const REGIONS_ALL = `
+AF|افغانستان|Afghanistan
+AL|آلبانی|Albania
+DZ|الجزایر|Algeria
+AS|ساموآی امریکا|American Samoa
+AD|آندورا|Andorra
+AO|آنگولا|Angola
+AI|آنگویلا|Anguilla
+AQ|جنوبگان|Antarctica
+AG|آنتیگوا و باربودا|Antigua & Barbuda
+AR|آرژانتین|Argentina
+AM|ارمنستان|Armenia
+AW|آروبا|Aruba
+AU|استرالیا|Australia
+AT|اتریش|Austria
+AZ|جمهوری آذربایجان|Azerbaijan
+BS|باهاما|Bahamas
+BH|بحرین|Bahrain
+BD|بنگلادش|Bangladesh
+BB|باربادوس|Barbados
+BY|بلاروس|Belarus
+BE|بلژیک|Belgium
+BZ|بلیز|Belize
+BJ|بنین|Benin
+BM|برمودا|Bermuda
+BT|بوتان|Bhutan
+BO|بولیوی|Bolivia
+BA|بوسنی و هرزگوین|Bosnia & Herzegovina
+BW|بوتسوانا|Botswana
+BV|جزیرهٔ بووه|Bouvet Island
+BR|برزیل|Brazil
+IO|قلمرو بریتانیا در اقیانوس هند|British Indian Ocean Territory
+VG|جزایر ویرجین بریتانیا|British Virgin Islands
+BN|برونئی|Brunei
+BG|بلغارستان|Bulgaria
+BF|بورکینافاسو|Burkina Faso
+BI|بوروندی|Burundi
+KH|کامبوج|Cambodia
+CM|کامرون|Cameroon
+CA|کانادا|Canada
+CV|کیپ‌ورد|Cape Verde
+BQ|جزایر کارائیب هلند|Caribbean Netherlands
+KY|جزایر کِیمن|Cayman Islands
+CF|جمهوری افریقای مرکزی|Central African Republic
+TD|چاد|Chad
+CL|شیلی|Chile
+CN|چین|China
+CX|جزیرهٔ کریسمس|Christmas Island
+CC|جزایر کوکوس|Cocos (Keeling) Islands
+CO|کلمبیا|Colombia
+KM|کومور|Comoros
+CG|کنگو - برازویل|Congo - Brazzaville
+CD|کنگو - کینشاسا|Congo - Kinshasa
+CK|جزایر کوک|Cook Islands
+CR|کاستاریکا|Costa Rica
+HR|کرواسی|Croatia
+CU|کوبا|Cuba
+CW|کوراسائو|Curaçao
+CY|قبرس|Cyprus
+CZ|چک|Czechia
+CI|ساحل عاج|Côte d’Ivoire
+DK|دانمارک|Denmark
+DJ|جیبوتی|Djibouti
+DM|دومینیکا|Dominica
+DO|جمهوری دومینیکن|Dominican Republic
+EC|اکوادور|Ecuador
+EG|مصر|Egypt
+SV|السالوادور|El Salvador
+GQ|گینهٔ استوایی|Equatorial Guinea
+ER|اریتره|Eritrea
+EE|استونی|Estonia
+SZ|اسواتینی|Eswatini
+ET|اتیوپی|Ethiopia
+FK|جزایر فالکلند|Falkland Islands
+FO|جزایر فارو|Faroe Islands
+FJ|فیجی|Fiji
+FI|فنلاند|Finland
+FR|فرانسه|France
+GF|گویان فرانسه|French Guiana
+PF|پلی‌نزی فرانسه|French Polynesia
+TF|سرزمین‌های جنوبی فرانسه|French Southern and Antarctic Lands
+GA|گابن|Gabon
+GM|گامبیا|Gambia
+GE|گرجستان|Georgia
+DE|آلمان|Germany
+GH|غنا|Ghana
+GI|جبل‌الطارق|Gibraltar
+GR|یونان|Greece
+GL|گرینلند|Greenland
+GD|گرنادا|Grenada
+GP|گوادلوپ|Guadeloupe
+GU|گوام|Guam
+GT|گواتمالا|Guatemala
+GG|گرنزی|Guernsey
+GN|گینه|Guinea
+GW|گینهٔ بیسائو|Guinea-Bissau
+GY|گویان|Guyana
+HT|هائیتی|Haiti
+HM|هرد و جزایر مک‌دونالد|Heard Island & McDonald Islands
+HN|هندوراس|Honduras
+HK|هنگ‌کنگ، منطقهٔ ویژهٔ اداری چین|Hong Kong SAR China
+HU|مجارستان|Hungary
+IS|ایسلند|Iceland
+IN|هند|India
+ID|اندونزی|Indonesia
+IR|ایران|Iran
+IQ|عراق|Iraq
+IE|ایرلند|Ireland
+IM|جزیرهٔ من|Isle of Man
+IL|اسرائیل|Israel
+IT|ایتالیا|Italy
+JM|جامائیکا|Jamaica
+JP|ژاپن|Japan
+JE|جرزی|Jersey
+JO|اردن|Jordan
+KZ|قزاقستان|Kazakhstan
+KE|کنیا|Kenya
+KI|کیریباتی|Kiribati
+KW|کویت|Kuwait
+KG|قرقیزستان|Kyrgyzstan
+LA|لائوس|Laos
+LV|لتونی|Latvia
+LB|لبنان|Lebanon
+LS|لسوتو|Lesotho
+LR|لیبریا|Liberia
+LY|لیبی|Libya
+LI|لیختن‌اشتاین|Liechtenstein
+LT|لیتوانی|Lithuania
+LU|لوکزامبورگ|Luxembourg
+MO|ماکائو، منطقهٔ ویژهٔ اداری چین|Macao SAR China
+MG|ماداگاسکار|Madagascar
+MW|مالاوی|Malawi
+MY|مالزی|Malaysia
+MV|مالدیو|Maldives
+ML|مالی|Mali
+MT|مالت|Malta
+MH|جزایر مارشال|Marshall Islands
+MQ|مارتینیک|Martinique
+MR|موریتانی|Mauritania
+MU|موریس|Mauritius
+YT|مایوت|Mayotte
+MX|مکزیک|Mexico
+FM|میکرونزی|Micronesia
+MD|مولداوی|Moldova
+MC|موناکو|Monaco
+MN|مغولستان|Mongolia
+ME|مونته‌نگرو|Montenegro
+MS|مونت‌سرات|Montserrat
+MA|مراکش|Morocco
+MZ|موزامبیک|Mozambique
+MM|میانمار (برمه)|Myanmar (Burma)
+NA|نامیبیا|Namibia
+NR|نائورو|Nauru
+NP|نپال|Nepal
+NL|هلند|Netherlands
+NC|کالدونیای جدید|New Caledonia
+NZ|نیوزیلند|New Zealand
+NI|نیکاراگوئه|Nicaragua
+NE|نیجر|Niger
+NG|نیجریه|Nigeria
+NU|نیوئه|Niue
+NF|جزیرهٔ نورفولک|Norfolk Island
+KP|کرهٔ شمالی|North Korea
+MK|مقدونیهٔ شمالی|North Macedonia
+MP|جزایر ماریانای شمالی|Northern Mariana Islands
+NO|نروژ|Norway
+OM|عمان|Oman
+PK|پاکستان|Pakistan
+PW|پالائو|Palau
+PS|سرزمین‌های فلسطینی|Palestinian Territories
+PA|پاناما|Panama
+PG|پاپوا گینهٔ نو|Papua New Guinea
+PY|پاراگوئه|Paraguay
+PE|پرو|Peru
+PH|فیلیپین|Philippines
+PN|جزایر پیت‌کرن|Pitcairn Islands
+PL|لهستان|Poland
+PT|پرتغال|Portugal
+PR|پورتوریکو|Puerto Rico
+QA|قطر|Qatar
+RO|رومانی|Romania
+RU|روسیه|Russia
+RW|رواندا|Rwanda
+RE|رئونیون|Réunion
+WS|ساموآ|Samoa
+SM|سان‌مارینو|San Marino
+SA|عربستان سعودی|Saudi Arabia
+SN|سنگال|Senegal
+RS|صربستان|Serbia
+SC|سیشل|Seychelles
+SL|سیرالئون|Sierra Leone
+SG|سنگاپور|Singapore
+SX|سنت مارتن|Sint Maarten
+SK|اسلواکی|Slovakia
+SI|اسلوونی|Slovenia
+SB|جزایر سلیمان|Solomon Islands
+SO|سومالی|Somalia
+ZA|افریقای جنوبی|South Africa
+GS|جورجیای جنوبی و جزایر ساندویچ جنوبی|South Georgia & South Sandwich Islands
+KR|کرهٔ جنوبی|South Korea
+SS|سودان جنوبی|South Sudan
+ES|اسپانیا|Spain
+LK|سری‌لانکا|Sri Lanka
+BL|سن بارتلمی|St. Barthélemy
+SH|سنت هلن|St. Helena, Ascension & Tristan da Cunha
+KN|سنت کیتس و نویس|St. Kitts & Nevis
+LC|سنت لوسیا|St. Lucia
+MF|سنت مارتین|St. Martin
+PM|سن پیر و میکلن|St. Pierre & Miquelon
+VC|سنت وینسنت و گرنادین|St. Vincent & Grenadines
+SD|سودان|Sudan
+SR|سورینام|Suriname
+SJ|سوالبارد و یان ماین|Svalbard & Jan Mayen
+SE|سوئد|Sweden
+CH|سوئیس|Switzerland
+SY|سوریه|Syria
+ST|سائوتومه و پرینسیپ|São Tomé & Príncipe
+TW|تایوان|Taiwan
+TJ|تاجیکستان|Tajikistan
+TZ|تانزانیا|Tanzania
+TH|تایلند|Thailand
+TL|تیمور-لسته|Timor-Leste
+TG|توگو|Togo
+TK|توکلائو|Tokelau
+TO|تونگا|Tonga
+TT|ترینیداد و توباگو|Trinidad & Tobago
+TN|تونس|Tunisia
+TM|ترکمنستان|Turkmenistan
+TC|جزایر تورکس و کایکوس|Turks & Caicos Islands
+TV|تووالو|Tuvalu
+TR|ترکیه|Türkiye
+UM|جزایر دورافتادهٔ ایالات متحده|U.S. Outlying Islands
+VI|جزایر ویرجین ایالات متحده|U.S. Virgin Islands
+UG|اوگاندا|Uganda
+UA|اوکراین|Ukraine
+AE|امارات متحدهٔ عربی|United Arab Emirates
+GB|بریتانیا|United Kingdom
+US|ایالات متحده|United States
+UY|اروگوئه|Uruguay
+UZ|ازبکستان|Uzbekistan
+VU|وانواتو|Vanuatu
+VA|واتیکان|Vatican City
+VE|ونزوئلا|Venezuela
+VN|ویتنام|Vietnam
+WF|والیس و فوتونا|Wallis & Futuna
+EH|صحرای غربی|Western Sahara
+YE|یمن|Yemen
+ZM|زامبیا|Zambia
+ZW|زیمبابوه|Zimbabwe
+AX|جزایر آلاند|Åland Islands`
+  .trim()
+  .split('\n')
+  .map((row) => {
+    const [v, fa, en] = row.split('|');
+    return { v, fa, en };
+  });
 
 const PSIPHON_MODES = [
   { v: 'auto', fa: 'خودکار — انتخاب سایفون', en: 'Automatic — Psiphon decides' },
@@ -251,7 +576,7 @@ const GROUPS = [
         k: 'tunnelMode', t: 'chips', name: { fa: 'حالت عبور', en: 'Carriage' },
         opts: [
           { v: 'proxy', fa: 'پروکسی سیستم', en: 'System proxy' },
-          { v: 'tunnel', fa: 'تانل کامل (آزمایشی)', en: 'Full Tunnel (experimental)' },
+          { v: 'tunnel', fa: 'تانل کامل (Wintun)', en: 'Full Tunnel (Wintun)' },
         ],
       },
       { k: 'killSwitch', t: 'switch', name: { fa: 'کیل سوییچ', en: 'Kill switch' } },
@@ -303,7 +628,6 @@ const GROUPS = [
     id: 'psiphon',
     icon: ICON.globe,
     title: { fa: 'سایفون', en: 'Psiphon' },
-    badge: 'BETA',
     sub: { fa: 'خروج از کشور دلخواه', en: 'Leave from the country you pick' },
     fields: [
       { k: 'psiphon', t: 'switch', name: { fa: 'روشن', en: 'Enabled' } },
@@ -316,8 +640,8 @@ const GROUPS = [
       {
         k: 'psiphonNote', t: 'note',
         text: {
-          fa: 'این نسخه در حالت بتا است. با روشن بودن سایفون، ترافیک از داخل تونل WARP به سایفون می‌رود و از کشور انتخابی خارج می‌شود، پس آی‌پی خروجی دیگر کلاودفلر نیست. اتصال در این حالت چند دقیقه بیشتر طول می‌کشد چون سایفون باید فهرست سرورهایش را بگیرد.',
-          en: 'Beta. With Psiphon on, traffic goes through the WARP tunnel and then leaves from the country you chose, so the exit address is no longer Cloudflare\'s. It takes longer to connect, because Psiphon fetches its server list first.',
+          fa: 'با روشن بودن سایفون، ترافیک از داخل تونل WARP به سایفون می‌رود و از کشور انتخابی خارج می‌شود، پس آی‌پی خروجی دیگر کلاودفلر نیست. اتصال در این حالت کمی بیشتر طول می‌کشد چون سایفون باید فهرست سرورهایش را بگیرد.',
+          en: 'With Psiphon on, traffic goes through the WARP tunnel and then leaves from the country you chose, so the exit address is no longer Cloudflare\'s. It takes a little longer to connect, because Psiphon fetches its server list first.',
         },
       },
     ],
@@ -436,6 +760,16 @@ function renderFields() {
     if (field.t === 'chips') {
       const wrap = document.createElement('div');
       wrap.className = 'chips';
+      // A mode is a promise about how long a connect takes and what it proves,
+      // so every option that carries a hint says so under the row. Without it
+      // the five engines are five words and the user has to guess.
+      const hint = document.createElement('div');
+      hint.className = 'chip-hint';
+      const showHint = (v) => {
+        const chosen = field.opts.find((o) => o.v === v);
+        hint.textContent = chosen && chosen.hint ? L(chosen.hint) : '';
+        hint.classList.toggle('on', !!(chosen && chosen.hint));
+      };
       field.opts.forEach((opt) => {
         const chip = document.createElement('button');
         chip.className = 'chip' + (String(value) === opt.v ? ' on' : '');
@@ -444,11 +778,14 @@ function renderFields() {
           set(field.k, opt.v);
           wrap.querySelectorAll('.chip').forEach((c) => c.classList.remove('on'));
           chip.classList.add('on');
+          showHint(opt.v);
           if (field.app) applyLangTheme();
         };
         wrap.appendChild(chip);
       });
+      showHint(value);
       ctl.appendChild(wrap);
+      ctl.appendChild(hint);
       return;
     }
 
@@ -466,6 +803,7 @@ function renderFields() {
       field.opts.forEach((opt) => {
         const chip = document.createElement('button');
         chip.className = 'chip' + ((value || '') === opt.v ? ' on' : '');
+        chip.dataset.code = opt.v;
         chip.textContent = L(opt);
         chip.onclick = () => {
           set(field.k, opt.v);
@@ -481,8 +819,33 @@ function renderFields() {
         input.value = code;
         set(field.k, code);
         wrap.querySelectorAll('.chip').forEach((c) => c.classList.remove('on'));
+        if (select) select.value = code;
       };
 
+      // Every country, not the dozen in the chip row. A native select is the
+      // smallest control that is still type-to-search on Windows, and it
+      // covers the full ISO list the Android build now has too.
+      const select = document.createElement('select');
+      select.className = 'region-select';
+      const auto = document.createElement('option');
+      auto.value = '';
+      auto.textContent = lang === 'fa' ? 'خودکار — انتخاب سایفون' : 'Automatic — Psiphon decides';
+      select.appendChild(auto);
+      REGIONS_ALL.forEach((r) => {
+        const opt = document.createElement('option');
+        opt.value = r.v;
+        opt.textContent = `${r.v} · ${lang === 'fa' ? r.fa : r.en}`;
+        select.appendChild(opt);
+      });
+      select.value = value || '';
+      select.onchange = () => {
+        set(field.k, select.value);
+        input.value = select.value;
+        wrap.querySelectorAll('.chip').forEach((c) => {
+          c.classList.toggle('on', c.dataset.code === select.value);
+        });
+      };
+      ctl.appendChild(select);
       ctl.appendChild(input);
       ctl.appendChild(wrap);
       return;
@@ -1113,12 +1476,18 @@ function onMessage(event) {
       if (message.error) toast(message.error, true);
       break;
 
+    case 'coreUpdate':
+      state.core = Object.assign({}, state.core, message);
+      renderCoreUpdate();
+      if (message.error && !message.installing) toast(message.error, true);
+      break;
+
     case 'saved':
       break;
   }
 }
 
-const state = { corePath: '', hasPsiphon: false, proxy: '', update: { checking: false } };
+const state = { corePath: '', hasPsiphon: false, proxy: '', update: { checking: false }, core: {} };
 
 /* ---------------------------------------------------------------------- log */
 
@@ -1153,6 +1522,11 @@ function renderAbout() {
         <span class="ctl"><code>127.0.0.1:${snap.port || options.bindPort || 1819}</code></span></div>
       <div class="field"><span class="name">${lang === 'fa' ? 'پروکسی سیستم' : 'System proxy'}</span>
         <span class="ctl"><code>${esc(state.proxy || '—')}</code></span></div>
+      <div class="field"><span class="name">${lang === 'fa' ? 'به‌روزرسانی هسته' : 'Core update'}</span>
+        <span class="ctl">
+          <button id="coreUpdBtn" class="mini">${t('updateCheck')}</button>
+          <span id="coreUpdState" class="core-state"></span>
+        </span></div>
     </div>
 
     <h3>${lang === 'fa' ? 'محدودیت‌ها' : 'LIMITS'}</h3>
@@ -1163,6 +1537,49 @@ function renderAbout() {
       ? 'RIX تحت AGPL-3.0 است و هسته سایفون GPLv3 است؛ این دو با هم سازگارند.'
       : 'RIX is AGPL-3.0 and the Psiphon core is GPLv3; the two are compatible.'}</p>
   `;
+  renderCoreUpdate();
+}
+
+/**
+ * One button for the core, in the same shape as the app check: ask, then
+ * install. The host does the download and the checksum; this only shows where
+ * it is. The button is re-created with the About card, so it is wired here.
+ */
+function renderCoreUpdate() {
+  const button = el('coreUpdBtn');
+  const label = el('coreUpdState');
+  if (!button || !label) return;
+  const core = state.core || {};
+  if (core.installing) {
+    button.disabled = true;
+    button.textContent = lang === 'fa' ? 'در حال نصب…' : 'Installing…';
+    label.textContent = '';
+  } else if (core.installed) {
+    button.disabled = false;
+    button.textContent = t('updateCheck');
+    label.textContent = (lang === 'fa' ? 'نصب شد · ' : 'installed · ') + (core.version || '');
+  } else if (core.available) {
+    button.disabled = false;
+    button.textContent = lang === 'fa' ? 'نصب هسته' : 'Install core';
+    label.textContent = 'v' + (core.version || '') + (core.asset ? ' · ' + core.asset : '');
+  } else {
+    button.disabled = false;
+    button.textContent = t('updateCheck');
+    label.textContent = core.error ? (lang === 'fa' ? 'در دسترس نیست' : 'unavailable') : '';
+  }
+
+  button.onclick = () => {
+    const current = state.core || {};
+    if (current.available) {
+      state.core = Object.assign({}, current, { installing: true });
+      renderCoreUpdate();
+      send({ type: 'coreUpdateInstall' });
+    } else {
+      state.core = { installing: false };
+      renderCoreUpdate();
+      send({ type: 'coreUpdateCheck' });
+    }
+  };
 }
 
 /* -------------------------------------------------------------------- toast */

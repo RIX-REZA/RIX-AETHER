@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.os.Build
+import com.rix.vpn.core.NativeBridge
 import com.rix.vpn.data.LogBus
 import com.rix.vpn.data.l10n
 
@@ -12,6 +13,9 @@ class RixApp : Application() {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        // Before any screen or service can touch the core: a downloaded core
+        // has to be selected before the first dlopen, not after.
+        NativeBridge.init(this)
         createChannels()
         LogBus.i("RIX", "app started (${Build.MANUFACTURER} ${Build.MODEL}, API ${Build.VERSION.SDK_INT})")
     }

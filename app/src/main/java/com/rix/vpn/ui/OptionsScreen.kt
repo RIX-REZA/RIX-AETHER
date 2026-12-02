@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -35,15 +38,18 @@ import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -53,17 +59,26 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import com.rix.vpn.core.IpFamily
 import com.rix.vpn.core.LogLevel
 import com.rix.vpn.core.PerfProfile
+import com.rix.vpn.core.PopularPsiphonRegions
+import com.rix.vpn.core.PsiphonRegions
+import com.rix.vpn.core.psiphonRegion
+import com.rix.vpn.core.NativeBridge
 import com.rix.vpn.core.PsiphonProtocol
 import com.rix.vpn.core.RixOptions
 import com.rix.vpn.core.ScanMode
 import com.rix.vpn.core.SplitMode
 import com.rix.vpn.core.Transport
+import com.rix.vpn.core.Updater
 import com.rix.vpn.data.LangPref
 import com.rix.vpn.data.ThemeMode
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import android.content.Intent
+import android.net.Uri
 
 /**
  * Settings, in four groups instead of nine.
@@ -235,6 +250,13 @@ fun OptionsScreen(
                         )
                     }
                 }
+                Text(
+                    text = draft.scanMode.desc(s),
+                    color = RixColors.TextMuted,
+                    fontSize = 11.sp,
+                    lineHeight = 16.sp,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
 
                 SettingSwitch(
                     title = s.s("Ironclad", "Ironclad"),
@@ -261,7 +283,7 @@ fun OptionsScreen(
 
             // --------------------------------------------------- psiphon
             ExpandableCard(
-                title = s.s("سایفون", "Psiphon") + " · BETA",
+                title = s.s("سایفون", "Psiphon"),
                 subtitle = if (draft.psiphon) {
                     "${draft.transport.label(s)} → Psiphon" +
                         if (draft.psiphonRegion.isNotEmpty()) " · ${draft.psiphonRegion}" else ""
@@ -332,7 +354,12 @@ fun OptionsScreen(
                     Spacer(Modifier.height(16.dp))
                     SectionTitle(s.s("کشور خروجی", "Exit country"))
                     ChipFlow {
-                        PsiphonCountries.forEach { country ->
+                        RixChip(
+                            label = s.s("خودکار", "Automatic"),
+                            selected = draft.psiphonRegion.isEmpty(),
+                            onClick = { draft = draft.copy(psiphonRegion = "") }
+                        )
+                        PopularPsiphonRegions.forEach { country ->
                             RixChip(
                                 label = s.s(country.fa, country.en),
                                 selected = draft.psiphonRegion == country.code,
@@ -342,6 +369,12 @@ fun OptionsScreen(
                     }
 
                     Spacer(Modifier.height(10.dp))
+                    RegionPicker(
+                        selected = draft.psiphonRegion,
+                        onSelect = { draft = draft.copy(psiphonRegion = it) }
+                    )
+
+                    Spacer(Modifier.height(8.dp))
                     TextField(
                         label = s.s("یا کد کشور را بنویس", "or type a country code"),
                         value = draft.psiphonRegion,
@@ -534,6 +567,16 @@ fun OptionsScreen(
                 )
 
                 SettingSwitch(
+                    title = s.s("تنظیم خودکار برای سیم‌کارت", "Smart carrier profile"),
+                    subtitle = s.s(
+                        "روی همراه‌اول/ایرانسل/رایتل MTU، اسکن و Fragment را امن‌تر می‌کند",
+                        "Safer MTU, scan and fragmentation on MCI/Irancell/Rightel"
+                    ),
+                    checked = draft.smartCarrier,
+                    onCheckedChange = { draft = draft.copy(smartCarrier = it) }
+                )
+
+                SettingSwitch(
                     title = s.s("Fragment کردن ClientHello", "Fragment the ClientHello"),
                     subtitle = s.s(
                         "عبور از DPI روی HTTP/2 و WARP",
@@ -679,6 +722,10 @@ fun OptionsScreen(
                 )
             }
 
+            Spacer(Modifier.height(10.dp))
+
+            UpdateCard()
+
             Spacer(Modifier.height(18.dp))
 
             Text(
@@ -697,35 +744,270 @@ fun OptionsScreen(
     }
 }
 
+// ---------------------------------------------------------------- updates
+
+/**
+ * The two update paths, in the settings screen where the version is visible.
+ *
+ * The app check only compares versions and offers the release page: an APK is
+ * installed by the system, with the user's consent. The core is different --
+ * it is one file the app loads, and it changes often enough that a full
+ * reinstall for every Aether build would be absurd -- so it is downloaded,
+ * checksum-verified and swapped in place, then applied on the next start.
+ */
+@Composable
+private fun UpdateCard() {
+    val s = LocalStrings.current
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf<Updater.AppStatus?>(null) }
+    var checking by remember { mutableStateOf(false) }
+    var installing by remember { mutableStateOf(false) }
+    var note by remember { mutableStateOf("") }
+    val coreVersion = remember(note) { Updater.installedCoreVersion(context) }
+
+    ExpandableCard(
+        title = s.s("به‌روزرسانی", "Updates"),
+        subtitle = s.s(
+            "برنامه ${Updater.localVersion(context)} • هسته $coreVersion",
+            "app ${Updater.localVersion(context)} • core $coreVersion"
+        ),
+        icon = Icons.Rounded.RestartAlt,
+        accent = RixColors.Teal,
+        initiallyExpanded = false
+    ) {
+        Text(
+            text = s.s(
+                "برنامه از مخزن همین نسخه و هستهٔ Aether از انتشارهای CluvexStudio/Aether بررسی می‌شود؛ دانلود داخل برنامه انجام می‌شود.",
+                "The app checks this build's repository; the core checks CluvexStudio/Aether and is downloaded inside the app."
+            ),
+            color = RixColors.TextMuted,
+            fontSize = 11.5.sp,
+            lineHeight = 17.sp
+        )
+
+        Spacer(Modifier.height(12.dp))
+        UpdateRow(
+            title = s.s("برنامه", "App"),
+            value = "v" + Updater.localVersion(context),
+            action = when {
+                checking -> s.s("در حال بررسی…", "Checking…")
+                status?.available == true -> s.s("دریافت ${status?.latest?.version}", "Get ${status?.latest?.version}")
+                else -> s.s("بررسی", "Check")
+            },
+            enabled = !checking,
+            onClick = {
+                if (status?.available == true) {
+                    val page = status?.latest?.page ?: Updater.RELEASES_PAGE
+                    runCatching {
+                        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(page)))
+                    }
+                    return@UpdateRow
+                }
+                scope.launch {
+                    checking = true
+                    note = ""
+                    val result = Updater.checkApp(context)
+                    status = result
+                    checking = false
+                    note = when {
+                        result.error != null -> result.error
+                        result.available -> s.s(
+                            "نسخهٔ ${result.latest?.version} منتشر شده است",
+                            "version ${result.latest?.version} is available"
+                        )
+                        else -> s.s("به‌روز هستید", "you are up to date")
+                    }
+                }
+            }
+        )
+
+        Spacer(Modifier.height(8.dp))
+        UpdateRow(
+            title = s.s("هستهٔ Aether", "Aether core"),
+            value = coreVersion,
+            action = if (installing) s.s("در حال نصب…", "Installing…")
+            else s.s("به‌روزرسانی", "Update"),
+            enabled = !installing,
+            onClick = {
+                scope.launch {
+                    installing = true
+                    note = ""
+                    val result = Updater.installCore(context)
+                    installing = false
+                    note = result.fold(
+                        onSuccess = {
+                            s.s(
+                                "هسته $it نصب شد؛ برای اعمال، RIX را کامل ببندید و باز کنید.",
+                                "core $it installed; close RIX completely and reopen it to apply."
+                            )
+                        },
+                        onFailure = { it.message ?: "failed" }
+                    )
+                }
+            }
+        )
+
+        if (note.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            Text(
+                text = note,
+                color = if (status?.available == true) RixColors.Teal else RixColors.TextMuted,
+                fontSize = 11.5.sp,
+                lineHeight = 17.sp
+            )
+        }
+
+        Spacer(Modifier.height(10.dp))
+        Text(
+            text = s.s(
+                "هستهٔ فعال: ${NativeBridge.activeCorePath ?: "همراه برنامه" }",
+                "active core: ${NativeBridge.activeCorePath ?: "bundled"}"
+            ),
+            color = RixColors.TextMuted,
+            fontSize = 10.5.sp
+        )
+    }
+}
+
+@Composable
+private fun UpdateRow(
+    title: String,
+    value: String,
+    action: String,
+    enabled: Boolean,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(RixColors.Surface)
+            .border(1.dp, RixColors.Stroke, RoundedCornerShape(14.dp))
+            .clickable(enabled = enabled, onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            color = RixColors.Text,
+            fontSize = 12.5.sp,
+            modifier = Modifier.weight(1f)
+        )
+        MonoText(value, RixColors.TextMuted, 11, Modifier.padding(end = 10.dp))
+        Text(
+            text = action,
+            color = if (enabled) RixColors.Teal else RixColors.TextMuted,
+            fontSize = 11.5.sp,
+            fontWeight = FontWeight.SemiBold
+        )
+    }
+}
+
 // ----------------------------------------------------------------- countries
 
 /**
- * A handful of Psiphon exits, as a shortcut for the field beside them.
+ * The full ISO country list, behind one button.
  *
- * Psiphon has servers in most countries and announces the ones it can see when
- * it connects; this list is only the dozen people actually ask for, and the
- * text field next to it takes any other ISO code.
+ * Psiphon has exits in most countries, but a 249-chip wall in the middle of
+ * a settings page is not a chooser. The dozen common exits stay visible and
+ * this dialog makes the rest searchable by English name, Persian name or code.
  */
-private data class PsiphonCountry(val code: String, val fa: String, val en: String)
+@Composable
+private fun RegionPicker(selected: String, onSelect: (String) -> Unit) {
+    val s = LocalStrings.current
+    var open by remember { mutableStateOf(false) }
+    var query by remember { mutableStateOf("") }
+    val current = psiphonRegion(selected)
+    val shown = remember(query) {
+        val q = query.trim()
+        if (q.isEmpty()) PsiphonRegions
+        else PsiphonRegions.filter {
+            it.code.contains(q, true) || it.en.contains(q, true) || it.fa.contains(q, true)
+        }
+    }
 
-private val PsiphonCountries = listOf(
-    PsiphonCountry("", "خودکار", "Automatic"),
-    PsiphonCountry("DE", "آلمان", "Germany"),
-    PsiphonCountry("NL", "هلند", "Netherlands"),
-    PsiphonCountry("FR", "فرانسه", "France"),
-    PsiphonCountry("GB", "بریتانیا", "UK"),
-    PsiphonCountry("SE", "سوئد", "Sweden"),
-    PsiphonCountry("CH", "سوئیس", "Switzerland"),
-    PsiphonCountry("AT", "اتریش", "Austria"),
-    PsiphonCountry("PL", "لهستان", "Poland"),
-    PsiphonCountry("RO", "رومانی", "Romania"),
-    PsiphonCountry("TR", "ترکیه", "Turkey"),
-    PsiphonCountry("AE", "امارات", "UAE"),
-    PsiphonCountry("US", "آمریکا", "USA"),
-    PsiphonCountry("CA", "کانادا", "Canada"),
-    PsiphonCountry("SG", "سنگاپور", "Singapore"),
-    PsiphonCountry("JP", "ژاپن", "Japan")
-)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(RixColors.Surface)
+            .border(1.dp, RixColors.Stroke, RoundedCornerShape(14.dp))
+            .clickable { open = true }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(
+            Icons.Rounded.Public,
+            contentDescription = null,
+            tint = RixColors.Teal,
+            modifier = Modifier.size(17.dp)
+        )
+        Spacer(Modifier.width(9.dp))
+        Text(
+            text = current?.let { "${s.s(it.fa, it.en)} · ${it.code}" }
+                ?: s.s("همهٔ کشورها", "All countries"),
+            color = RixColors.Text,
+            fontSize = 12.5.sp,
+            modifier = Modifier.weight(1f)
+        )
+        MonoText("${PsiphonRegions.size}", RixColors.TextMuted, 11)
+    }
+
+    if (!open) return
+    Dialog(onDismissRequest = { open = false }) {
+        Surface(
+            color = RixColors.Surface,
+            shape = RoundedCornerShape(22.dp),
+            tonalElevation = 6.dp,
+            modifier = Modifier.fillMaxWidth().heightIn(max = 560.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = s.s("کشور خروجی سایفون", "Psiphon exit country"),
+                    color = RixColors.Text,
+                    fontSize = 16.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+                Spacer(Modifier.height(10.dp))
+                TextField(
+                    label = s.s("جست‌وجو", "Search"),
+                    value = query,
+                    hint = s.s("نام یا کد کشور", "country name or code")
+                ) { query = it }
+                Spacer(Modifier.height(8.dp))
+                LazyColumn(modifier = Modifier.weight(1f, fill = false)) {
+                    items(shown, key = { it.code }) { country ->
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(
+                                    if (country.code == selected) RixColors.Teal.copy(alpha = 0.16f)
+                                    else Color.Transparent
+                                )
+                                .clickable {
+                                    onSelect(country.code)
+                                    open = false
+                                    query = ""
+                                }
+                                .padding(horizontal = 10.dp, vertical = 11.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            MonoText(country.code, RixColors.Teal, 11, Modifier.width(34.dp))
+                            Text(
+                                text = s.s(country.fa, country.en),
+                                color = RixColors.Text,
+                                fontSize = 13.sp,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
 
 // ------------------------------------------------------------------ presets
 

@@ -108,7 +108,7 @@ public sealed record RixOptions
     public bool ScanSpeedSample { get; set; } = true;
     public bool ScanOnLaunch { get; set; } = true;
 
-    // ---- psiphon, BETA
+    // ---- psiphon
     public bool Psiphon { get; set; }
     public string PsiphonRegion { get; set; } = "";
     public string PsiphonMode { get; set; } = "auto";

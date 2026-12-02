@@ -264,8 +264,28 @@ public static class Resilience
         HealthInterval = TimeSpan.FromSeconds(15),
         DegradedAfter = 2,
         ReconnectAfter = 3,
-        ConnectTimeout = TimeSpan.FromSeconds(90),
+        ConnectTimeout = ConnectTimeoutFor("DEFAULT"),
         MaxReconnects = UnlimitedReconnects,
         FastRetryCount = FastRetries,
+    };
+
+    /// <summary>
+    /// How long one attempt may take, by scan engine.
+    ///
+    /// The core probes the edge before it opens its SOCKS5 listener, so the
+    /// time to first byte belongs to the mode, not to the link: Turbo stops at
+    /// the first answer while Ironclad proves each candidate with a real
+    /// request. A flat 90 seconds -- what 1.0.8 used -- was long enough for
+    /// Turbo and too short for the rest, which made every engine but Turbo
+    /// look broken.
+    /// </summary>
+    public static TimeSpan ConnectTimeoutFor(string scan) => (scan ?? "").ToUpperInvariant() switch
+    {
+        "TURBO" => TimeSpan.FromSeconds(60),
+        "BALANCED" => TimeSpan.FromSeconds(90),
+        "THOROUGH" => TimeSpan.FromSeconds(150),
+        "VERIFIED" => TimeSpan.FromSeconds(180),
+        "IRONCLAD" => TimeSpan.FromSeconds(300),
+        _ => TimeSpan.FromSeconds(90),
     };
 }
