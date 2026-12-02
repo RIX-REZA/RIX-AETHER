@@ -231,11 +231,261 @@ const REGIONS = [
 /* Every ISO 3166-1 country, as code|Persian|English. The chips above are
    only the common exits; the select next to them exposes the whole list. */
 const REGIONS_ALL = `
-AF|افغانستان|AfghanistanAL|آلبانی|AlbaniaDZ|الجزایر|AlgeriaAS|ساموآی امریکا|American SamoaAD|آندورا|AndorraAO|آنگولا|AngolaAI|آنگویلا|AnguillaAQ|جنوبگان|AntarcticaAG|آنتیگوا و باربودا|Antigua & BarbudaAR|آرژانتین|ArgentinaAM|ارمنستان|ArmeniaAW|آروبا|ArubaAU|استرالیا|AustraliaAT|اتریش|AustriaAZ|جمهوری آذربایجان|AzerbaijanBS|باهاما|BahamasBH|بحرین|BahrainBD|بنگلادش|BangladeshBB|باربادوس|BarbadosBY|بلاروس|BelarusBE|بلژیک|BelgiumBZ|بلیز|BelizeBJ|بنین|BeninBM|برمودا|BermudaBT|بوتان|BhutanBO|بولیوی|BoliviaBA|بوسنی و هرزگوین|Bosnia & HerzegovinaBW|بوتسوانا|BotswanaBV|جزیرهٔ بووه|Bouvet IslandBR|برزیل|BrazilIO|قلمرو بریتانیا در اقیانوس هند|British Indian Ocean TerritoryVG|جزایر ویرجین بریتانیا|British Virgin IslandsBN|برونئی|BruneiBG|بلغارستان|BulgariaBF|بورکینافاسو|Burkina FasoBI|بوروندی|BurundiKH|کامبوج|CambodiaCM|کامرون|CameroonCA|کانادا|CanadaCV|کیپ‌ورد|Cape VerdeBQ|جزایر کارائیب هلند|Caribbean NetherlandsKY|جزایر کِیمن|Cayman IslandsCF|جمهوری افریقای مرکزی|Central African RepublicTD|چاد|ChadCL|شیلی|ChileCN|چین|ChinaCX|جزیرهٔ کریسمس|Christmas IslandCC|جزایر کوکوس|Cocos (Keeling) IslandsCO|کلمبیا|ColombiaKM|کومور|ComorosCG|کنگو - برازویل|Congo - BrazzavilleCD|کنگو - کینشاسا|Congo - KinshasaCK|جزایر کوک|Cook IslandsCR|کاستاریکا|Costa RicaHR|کرواسی|CroatiaCU|کوبا|CubaCW|کوراسائو|CuraçaoCY|قبرس|CyprusCZ|چک|CzechiaCI|ساحل عاج|Côte d’IvoireDK|دانمارک|DenmarkDJ|جیبوتی|DjiboutiDM|دومینیکا|DominicaDO|جمهوری دومینیکن|Dominican RepublicEC|اکوادور|EcuadorEG|مصر|EgyptSV|السالوادور|El SalvadorGQ|گینهٔ استوایی|Equatorial GuineaER|اریتره|EritreaEE|استونی|EstoniaSZ|اسواتینی|EswatiniET|اتیوپی|EthiopiaFK|جزایر فالکلند|Falkland IslandsFO|جزایر فارو|Faroe IslandsFJ|فیجی|FijiFI|فنلاند|FinlandFR|فرانسه|FranceGF|گویان فرانسه|French GuianaPF|پلی‌نزی فرانسه|French PolynesiaTF|سرزمین‌های جنوبی فرانسه|French Southern and Antarctic LandsGA|گابن|GabonGM|گامبیا|GambiaGE|گرجستان|GeorgiaDE|آلمان|GermanyGH|غنا|GhanaGI|جبل‌الطارق|GibraltarGR|یونان|GreeceGL|گرینلند|GreenlandGD|گرنادا|GrenadaGP|گوادلوپ|GuadeloupeGU|گوام|GuamGT|گواتمالا|GuatemalaGG|گرنزی|GuernseyGN|گینه|GuineaGW|گینهٔ بیسائو|Guinea-BissauGY|گویان|GuyanaHT|هائیتی|HaitiHM|هرد و جزایر مک‌دونالد|Heard Island & McDonald IslandsHN|هندوراس|HondurasHK|هنگ‌کنگ، منطقهٔ ویژهٔ اداری چین|Hong Kong SAR ChinaHU|مجارستان|HungaryIS|ایسلند|IcelandIN|هند|IndiaID|اندونزی|IndonesiaIR|ایران|IranIQ|عراق|IraqIE|ایرلند|IrelandIM|جزیرهٔ من|Isle of ManIL|اسرائیل|IsraelIT|ایتالیا|ItalyJM|جامائیکا|JamaicaJP|ژاپن|JapanJE|جرزی|JerseyJO|اردن|JordanKZ|قزاقستان|KazakhstanKE|کنیا|KenyaKI|کیریباتی|KiribatiKW|کویت|KuwaitKG|قرقیزستان|KyrgyzstanLA|لائوس|LaosLV|لتونی|LatviaLB|لبنان|LebanonLS|لسوتو|LesothoLR|لیبریا|LiberiaLY|لیبی|LibyaLI|لیختن‌اشتاین|LiechtensteinLT|لیتوانی|LithuaniaLU|لوکزامبورگ|LuxembourgMO|ماکائو، منطقهٔ ویژهٔ اداری چین|Macao SAR ChinaMG|ماداگاسکار|MadagascarMW|مالاوی|MalawiMY|مالزی|MalaysiaMV|مالدیو|MaldivesML|مالی|MaliMT|مالت|MaltaMH|جزایر مارشال|Marshall IslandsMQ|مارتینیک|MartiniqueMR|موریتانی|MauritaniaMU|موریس|MauritiusYT|مایوت|MayotteMX|مکزیک|MexicoFM|میکرونزی|MicronesiaMD|مولداوی|MoldovaMC|موناکو|MonacoMN|مغولستان|MongoliaME|مونته‌نگرو|MontenegroMS|مونت‌سرات|MontserratMA|مراکش|MoroccoMZ|موزامبیک|MozambiqueMM|میانمار (برمه)|Myanmar (Burma)NA|نامیبیا|NamibiaNR|نائورو|NauruNP|نپال|NepalNL|هلند|NetherlandsNC|کالدونیای جدید|New CaledoniaNZ|نیوزیلند|New ZealandNI|نیکاراگوئه|NicaraguaNE|نیجر|NigerNG|نیجریه|NigeriaNU|نیوئه|NiueNF|جزیرهٔ نورفولک|Norfolk IslandKP|کرهٔ شمالی|North KoreaMK|مقدونیهٔ شمالی|North MacedoniaMP|جزایر ماریانای شمالی|Northern Mariana IslandsNO|نروژ|NorwayOM|عمان|OmanPK|پاکستان|PakistanPW|پالائو|PalauPS|سرزمین‌های فلسطینی|Palestinian TerritoriesPA|پاناما|PanamaPG|پاپوا گینهٔ نو|Papua New GuineaPY|پاراگوئه|ParaguayPE|پرو|PeruPH|فیلیپین|PhilippinesPN|جزایر پیت‌کرن|Pitcairn IslandsPL|لهستان|PolandPT|پرتغال|PortugalPR|پورتوریکو|Puerto RicoQA|قطر|QatarRO|رومانی|RomaniaRU|روسیه|RussiaRW|رواندا|RwandaRE|رئونیون|RéunionWS|ساموآ|SamoaSM|سان‌مارینو|San MarinoSA|عربستان سعودی|Saudi ArabiaSN|سنگال|SenegalRS|صربستان|SerbiaSC|سیشل|SeychellesSL|سیرالئون|Sierra LeoneSG|سنگاپور|SingaporeSX|سنت مارتن|Sint MaartenSK|اسلواکی|SlovakiaSI|اسلوونی|SloveniaSB|جزایر سلیمان|Solomon IslandsSO|سومالی|SomaliaZA|افریقای جنوبی|South AfricaGS|جورجیای جنوبی و جزایر ساندویچ جنوبی|South Georgia & South Sandwich IslandsKR|کرهٔ جنوبی|South KoreaSS|سودان جنوبی|South SudanES|اسپانیا|SpainLK|سری‌لانکا|Sri LankaBL|سن بارتلمی|St. BarthélemySH|سنت هلن|St. Helena, Ascension & Tristan da CunhaKN|سنت کیتس و نویس|St. Kitts & NevisLC|سنت لوسیا|St. LuciaMF|سنت مارتین|St. MartinPM|سن پیر و میکلن|St. Pierre & MiquelonVC|سنت وینسنت و گرنادین|St. Vincent & GrenadinesSD|سودان|SudanSR|سورینام|SurinameSJ|سوالبارد و یان ماین|Svalbard & Jan MayenSE|سوئد|SwedenCH|سوئیس|SwitzerlandSY|سوریه|SyriaST|سائوتومه و پرینسیپ|São Tomé & PríncipeTW|تایوان|TaiwanTJ|تاجیکستان|TajikistanTZ|تانزانیا|TanzaniaTH|تایلند|ThailandTL|تیمور-لسته|Timor-LesteTG|توگو|TogoTK|توکلائو|TokelauTO|تونگا|TongaTT|ترینیداد و توباگو|Trinidad & TobagoTN|تونس|TunisiaTM|ترکمنستان|TurkmenistanTC|جزایر تورکس و کایکوس|Turks & Caicos IslandsTV|تووالو|TuvaluTR|ترکیه|TürkiyeUM|جزایر دورافتادهٔ ایالات متحده|U.S. Outlying IslandsVI|جزایر ویرجین ایالات متحده|U.S. Virgin IslandsUG|اوگاندا|UgandaUA|اوکراین|UkraineAE|امارات متحدهٔ عربی|United Arab EmiratesGB|بریتانیا|United KingdomUS|ایالات متحده|United StatesUY|اروگوئه|UruguayUZ|ازبکستان|UzbekistanVU|وانواتو|VanuatuVA|واتیکان|Vatican CityVE|ونزوئلا|VenezuelaVN|ویتنام|VietnamWF|والیس و فوتونا|Wallis & FutunaEH|صحرای غربی|Western SaharaYE|یمن|YemenZM|زامبیا|ZambiaZW|زیمبابوه|ZimbabweAX|جزایر آلاند|Åland Islands`.trim().split('
-').map((row) => {
-  const [v, fa, en] = row.split('|');
-  return { v, fa, en };
-});
+AF|افغانستان|Afghanistan
+AL|آلبانی|Albania
+DZ|الجزایر|Algeria
+AS|ساموآی امریکا|American Samoa
+AD|آندورا|Andorra
+AO|آنگولا|Angola
+AI|آنگویلا|Anguilla
+AQ|جنوبگان|Antarctica
+AG|آنتیگوا و باربودا|Antigua & Barbuda
+AR|آرژانتین|Argentina
+AM|ارمنستان|Armenia
+AW|آروبا|Aruba
+AU|استرالیا|Australia
+AT|اتریش|Austria
+AZ|جمهوری آذربایجان|Azerbaijan
+BS|باهاما|Bahamas
+BH|بحرین|Bahrain
+BD|بنگلادش|Bangladesh
+BB|باربادوس|Barbados
+BY|بلاروس|Belarus
+BE|بلژیک|Belgium
+BZ|بلیز|Belize
+BJ|بنین|Benin
+BM|برمودا|Bermuda
+BT|بوتان|Bhutan
+BO|بولیوی|Bolivia
+BA|بوسنی و هرزگوین|Bosnia & Herzegovina
+BW|بوتسوانا|Botswana
+BV|جزیرهٔ بووه|Bouvet Island
+BR|برزیل|Brazil
+IO|قلمرو بریتانیا در اقیانوس هند|British Indian Ocean Territory
+VG|جزایر ویرجین بریتانیا|British Virgin Islands
+BN|برونئی|Brunei
+BG|بلغارستان|Bulgaria
+BF|بورکینافاسو|Burkina Faso
+BI|بوروندی|Burundi
+KH|کامبوج|Cambodia
+CM|کامرون|Cameroon
+CA|کانادا|Canada
+CV|کیپ‌ورد|Cape Verde
+BQ|جزایر کارائیب هلند|Caribbean Netherlands
+KY|جزایر کِیمن|Cayman Islands
+CF|جمهوری افریقای مرکزی|Central African Republic
+TD|چاد|Chad
+CL|شیلی|Chile
+CN|چین|China
+CX|جزیرهٔ کریسمس|Christmas Island
+CC|جزایر کوکوس|Cocos (Keeling) Islands
+CO|کلمبیا|Colombia
+KM|کومور|Comoros
+CG|کنگو - برازویل|Congo - Brazzaville
+CD|کنگو - کینشاسا|Congo - Kinshasa
+CK|جزایر کوک|Cook Islands
+CR|کاستاریکا|Costa Rica
+HR|کرواسی|Croatia
+CU|کوبا|Cuba
+CW|کوراسائو|Curaçao
+CY|قبرس|Cyprus
+CZ|چک|Czechia
+CI|ساحل عاج|Côte d’Ivoire
+DK|دانمارک|Denmark
+DJ|جیبوتی|Djibouti
+DM|دومینیکا|Dominica
+DO|جمهوری دومینیکن|Dominican Republic
+EC|اکوادور|Ecuador
+EG|مصر|Egypt
+SV|السالوادور|El Salvador
+GQ|گینهٔ استوایی|Equatorial Guinea
+ER|اریتره|Eritrea
+EE|استونی|Estonia
+SZ|اسواتینی|Eswatini
+ET|اتیوپی|Ethiopia
+FK|جزایر فالکلند|Falkland Islands
+FO|جزایر فارو|Faroe Islands
+FJ|فیجی|Fiji
+FI|فنلاند|Finland
+FR|فرانسه|France
+GF|گویان فرانسه|French Guiana
+PF|پلی‌نزی فرانسه|French Polynesia
+TF|سرزمین‌های جنوبی فرانسه|French Southern and Antarctic Lands
+GA|گابن|Gabon
+GM|گامبیا|Gambia
+GE|گرجستان|Georgia
+DE|آلمان|Germany
+GH|غنا|Ghana
+GI|جبل‌الطارق|Gibraltar
+GR|یونان|Greece
+GL|گرینلند|Greenland
+GD|گرنادا|Grenada
+GP|گوادلوپ|Guadeloupe
+GU|گوام|Guam
+GT|گواتمالا|Guatemala
+GG|گرنزی|Guernsey
+GN|گینه|Guinea
+GW|گینهٔ بیسائو|Guinea-Bissau
+GY|گویان|Guyana
+HT|هائیتی|Haiti
+HM|هرد و جزایر مک‌دونالد|Heard Island & McDonald Islands
+HN|هندوراس|Honduras
+HK|هنگ‌کنگ، منطقهٔ ویژهٔ اداری چین|Hong Kong SAR China
+HU|مجارستان|Hungary
+IS|ایسلند|Iceland
+IN|هند|India
+ID|اندونزی|Indonesia
+IR|ایران|Iran
+IQ|عراق|Iraq
+IE|ایرلند|Ireland
+IM|جزیرهٔ من|Isle of Man
+IL|اسرائیل|Israel
+IT|ایتالیا|Italy
+JM|جامائیکا|Jamaica
+JP|ژاپن|Japan
+JE|جرزی|Jersey
+JO|اردن|Jordan
+KZ|قزاقستان|Kazakhstan
+KE|کنیا|Kenya
+KI|کیریباتی|Kiribati
+KW|کویت|Kuwait
+KG|قرقیزستان|Kyrgyzstan
+LA|لائوس|Laos
+LV|لتونی|Latvia
+LB|لبنان|Lebanon
+LS|لسوتو|Lesotho
+LR|لیبریا|Liberia
+LY|لیبی|Libya
+LI|لیختن‌اشتاین|Liechtenstein
+LT|لیتوانی|Lithuania
+LU|لوکزامبورگ|Luxembourg
+MO|ماکائو، منطقهٔ ویژهٔ اداری چین|Macao SAR China
+MG|ماداگاسکار|Madagascar
+MW|مالاوی|Malawi
+MY|مالزی|Malaysia
+MV|مالدیو|Maldives
+ML|مالی|Mali
+MT|مالت|Malta
+MH|جزایر مارشال|Marshall Islands
+MQ|مارتینیک|Martinique
+MR|موریتانی|Mauritania
+MU|موریس|Mauritius
+YT|مایوت|Mayotte
+MX|مکزیک|Mexico
+FM|میکرونزی|Micronesia
+MD|مولداوی|Moldova
+MC|موناکو|Monaco
+MN|مغولستان|Mongolia
+ME|مونته‌نگرو|Montenegro
+MS|مونت‌سرات|Montserrat
+MA|مراکش|Morocco
+MZ|موزامبیک|Mozambique
+MM|میانمار (برمه)|Myanmar (Burma)
+NA|نامیبیا|Namibia
+NR|نائورو|Nauru
+NP|نپال|Nepal
+NL|هلند|Netherlands
+NC|کالدونیای جدید|New Caledonia
+NZ|نیوزیلند|New Zealand
+NI|نیکاراگوئه|Nicaragua
+NE|نیجر|Niger
+NG|نیجریه|Nigeria
+NU|نیوئه|Niue
+NF|جزیرهٔ نورفولک|Norfolk Island
+KP|کرهٔ شمالی|North Korea
+MK|مقدونیهٔ شمالی|North Macedonia
+MP|جزایر ماریانای شمالی|Northern Mariana Islands
+NO|نروژ|Norway
+OM|عمان|Oman
+PK|پاکستان|Pakistan
+PW|پالائو|Palau
+PS|سرزمین‌های فلسطینی|Palestinian Territories
+PA|پاناما|Panama
+PG|پاپوا گینهٔ نو|Papua New Guinea
+PY|پاراگوئه|Paraguay
+PE|پرو|Peru
+PH|فیلیپین|Philippines
+PN|جزایر پیت‌کرن|Pitcairn Islands
+PL|لهستان|Poland
+PT|پرتغال|Portugal
+PR|پورتوریکو|Puerto Rico
+QA|قطر|Qatar
+RO|رومانی|Romania
+RU|روسیه|Russia
+RW|رواندا|Rwanda
+RE|رئونیون|Réunion
+WS|ساموآ|Samoa
+SM|سان‌مارینو|San Marino
+SA|عربستان سعودی|Saudi Arabia
+SN|سنگال|Senegal
+RS|صربستان|Serbia
+SC|سیشل|Seychelles
+SL|سیرالئون|Sierra Leone
+SG|سنگاپور|Singapore
+SX|سنت مارتن|Sint Maarten
+SK|اسلواکی|Slovakia
+SI|اسلوونی|Slovenia
+SB|جزایر سلیمان|Solomon Islands
+SO|سومالی|Somalia
+ZA|افریقای جنوبی|South Africa
+GS|جورجیای جنوبی و جزایر ساندویچ جنوبی|South Georgia & South Sandwich Islands
+KR|کرهٔ جنوبی|South Korea
+SS|سودان جنوبی|South Sudan
+ES|اسپانیا|Spain
+LK|سری‌لانکا|Sri Lanka
+BL|سن بارتلمی|St. Barthélemy
+SH|سنت هلن|St. Helena, Ascension & Tristan da Cunha
+KN|سنت کیتس و نویس|St. Kitts & Nevis
+LC|سنت لوسیا|St. Lucia
+MF|سنت مارتین|St. Martin
+PM|سن پیر و میکلن|St. Pierre & Miquelon
+VC|سنت وینسنت و گرنادین|St. Vincent & Grenadines
+SD|سودان|Sudan
+SR|سورینام|Suriname
+SJ|سوالبارد و یان ماین|Svalbard & Jan Mayen
+SE|سوئد|Sweden
+CH|سوئیس|Switzerland
+SY|سوریه|Syria
+ST|سائوتومه و پرینسیپ|São Tomé & Príncipe
+TW|تایوان|Taiwan
+TJ|تاجیکستان|Tajikistan
+TZ|تانزانیا|Tanzania
+TH|تایلند|Thailand
+TL|تیمور-لسته|Timor-Leste
+TG|توگو|Togo
+TK|توکلائو|Tokelau
+TO|تونگا|Tonga
+TT|ترینیداد و توباگو|Trinidad & Tobago
+TN|تونس|Tunisia
+TM|ترکمنستان|Turkmenistan
+TC|جزایر تورکس و کایکوس|Turks & Caicos Islands
+TV|تووالو|Tuvalu
+TR|ترکیه|Türkiye
+UM|جزایر دورافتادهٔ ایالات متحده|U.S. Outlying Islands
+VI|جزایر ویرجین ایالات متحده|U.S. Virgin Islands
+UG|اوگاندا|Uganda
+UA|اوکراین|Ukraine
+AE|امارات متحدهٔ عربی|United Arab Emirates
+GB|بریتانیا|United Kingdom
+US|ایالات متحده|United States
+UY|اروگوئه|Uruguay
+UZ|ازبکستان|Uzbekistan
+VU|وانواتو|Vanuatu
+VA|واتیکان|Vatican City
+VE|ونزوئلا|Venezuela
+VN|ویتنام|Vietnam
+WF|والیس و فوتونا|Wallis & Futuna
+EH|صحرای غربی|Western Sahara
+YE|یمن|Yemen
+ZM|زامبیا|Zambia
+ZW|زیمبابوه|Zimbabwe
+AX|جزایر آلاند|Åland Islands`
+  .trim()
+  .split('\n')
+  .map((row) => {
+    const [v, fa, en] = row.split('|');
+    return { v, fa, en };
+  });
 
 const PSIPHON_MODES = [
   { v: 'auto', fa: 'خودکار — انتخاب سایفون', en: 'Automatic — Psiphon decides' },

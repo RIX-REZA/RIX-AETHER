@@ -77,19 +77,19 @@
 
 | Package | Latest published artifact | Notes |
 |:--|:--|:--|
-| **Android · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-ARMv7.apk) | 32-bit ARM devices, `armeabi-v7a` |
-| **Android · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-ARM64.apk) | 64-bit ARM devices, `arm64-v8a` |
-| **Android · x86_64** | [`RIX-AETHER-Android-x86_64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-x86_64.apk) | Emulators and ChromeOS, `x86_64` |
-| **Android · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-Universal.apk) | Both ARM ABIs; use this if unsure |
-| **Windows x64** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x64-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x64-Desktop-Setup.exe) | Most desktops; Full Tunnel included |
-| **Windows x86** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x86-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x86-Desktop-Setup.exe) | 32-bit Windows 10 |
-| **Windows ARM64** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-ARM64-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-ARM64-Desktop-Setup.exe) | Windows on ARM |
-| **macOS · Apple silicon** | [`RIX-AETHER-macOS-ARM64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-macOS-ARM64.zip) | Menu-bar client, macOS 11+ |
-| **macOS · Intel** | [`RIX-AETHER-macOS-x64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-macOS-x64.zip) | Menu-bar client, macOS 11+ |
-| **Cores** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/SHA256SUMS.txt) | Also `aether-windows-*.exe` and `libaether-<abi>.so` for the in-app updater |
-| **Release Notes** | [v1.0.9](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.9) | What changed in 1.0.9 |
+| **Android · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-ARMv7.apk) | 32-bit ARM devices, `armeabi-v7a` |
+| **Android · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-ARM64.apk) | 64-bit ARM devices, `arm64-v8a` |
+| **Android · x86_64** | [`RIX-AETHER-Android-x86_64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-x86_64.apk) | Emulators and ChromeOS, `x86_64` |
+| **Android · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-Universal.apk) | Both ARM ABIs; use this if unsure |
+| **Windows x64** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x64-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x64-Desktop-Setup.exe) | Most desktops; Full Tunnel included |
+| **Windows x86** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x86-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x86-Desktop-Setup.exe) | 32-bit Windows 10 |
+| **Windows ARM64** | [`Portable`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-ARM64-Portable.zip) · [`Setup`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-ARM64-Desktop-Setup.exe) | Windows on ARM |
+| **macOS · Apple silicon** | [`RIX-AETHER-macOS-ARM64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-macOS-ARM64.zip) | Menu-bar client, macOS 11+ |
+| **macOS · Intel** | [`RIX-AETHER-macOS-x64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-macOS-x64.zip) | Menu-bar client, macOS 11+ |
+| **Checksums** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/SHA256SUMS.txt) | One manifest plus a `.sha256` beside every file; no standalone core is published here |
+| **Release Notes** | [v1.0.10](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.10) | What changed in 1.0.10 |
 
-> **Upgrading from 1.0.8:** a v3 signing lineage lets 1.0.9 install over the
+> **Upgrading from 1.0.8:** a v3 signing lineage lets 1.0.10 install over the
 > old build without uninstalling. The disclosed key signs API 24–32 and a new,
 > secret-held key signs API 33+ with proof of rotation. See [SECURITY.md](SECURITY.md).
 
@@ -118,9 +118,9 @@ All artifacts are built by the single workflow `.github/workflows/release.yml` i
 If you redistribute a modified build, [TRADEMARK.md](TRADEMARK.md) lists what has to change first — the name, the application id and the icons. Forking is allowed and this project does not try to prevent it; the name and the artwork are what stay here.
 
 > [!NOTE]
-> Version **1.0.9** is the first release with a working Windows Full Tunnel: an unelevated UI starts `RIX-Tunnel.exe` through `runas`, and the helper — not the UI — owns Wintun, the interface-scoped default route and the kill switch. All five scan engines now work, because the connect budget follows the mode instead of a single 15-second window (Turbo 20 s → Ironclad 180 s on Android, 60 s → 300 s on Windows). MASQUE and WireGuard get a per-operator profile (`CarrierProfile`), with MCI, Irancell, Rightel, Shatel and Asiatech tuned individually and the scanned WARP edge injected as `--peer` on retries. Both platforms move to the “aurora” palette, every Psiphon country is selectable, and the app can update its own core from the release it was installed from.
+> Version **1.0.10** is the first release with a working Windows Full Tunnel: an unelevated UI starts `RIX-Tunnel.exe` through `runas`, and the helper — not the UI — owns Wintun, the interface-scoped default route and the kill switch. All five scan engines now work, because the connect budget follows the mode instead of a single 15-second window (Turbo 20 s → Ironclad 180 s on Android, 60 s → 300 s on Windows). MASQUE and WireGuard get a per-operator profile (`CarrierProfile`), with MCI, Irancell, Rightel, Shatel and Asiatech tuned individually and the scanned WARP edge injected as `--peer` on retries. Both platforms move to the “aurora” palette, every Psiphon country is selectable, and the app can update its own core from the release it was installed from.
 >
-> Version **1.0.9** also ships every architecture: Android ARMv7, ARM64, x86_64 and Universal; Windows x64, x86 and ARM64 (portable and installer each); and macOS on Apple silicon and Intel, built for the first time.
+> Version **1.0.10** also ships every architecture: Android ARMv7, ARM64, x86_64 and Universal; Windows x64, x86 and ARM64 (portable and installer each); and macOS on Apple silicon and Intel, built for the first time.
 >
 > Version **1.0.8** fixed the Windows scanner card that could stay on "scanning" after the scan had finished, and made the Android scanner real with TCP + TLS/SNI probes and a ranked list.
 >
@@ -272,7 +272,7 @@ The Windows client uses the same core and transport logic, with a desktop interf
 | Item | Details |
 |:--|:--|
 | Interface | Borderless window drawn by an embedded WebView2 page, with rounded corners where the system provides them; the same stage strip, chart and readings as the phone |
-| Languages and skins | Persian and English, light and dark, in the 1.0.9 aurora palette |
+| Languages and skins | Persian and English, light and dark, in the 1.0.10 aurora palette |
 | Architectures | x64, x86 and ARM64 — app, tunnel helper, core, portable ZIP and installer for each |
 | Installer | Per-user setup; no driver and no administrator prompt for the normal install path |
 | Portable | Extract the ZIP and run `RIX.exe`; with `portable.marker` present, settings and data stay in `data\` beside the executable |
@@ -335,11 +335,11 @@ Kotlin compile and unit tests first, then builds each native core and each
 package in parallel, and only publishes after every architecture succeeded.
 
 ```bash
-# Build everything and publish v1.0.9
-gh workflow run release.yml -f release_tag=v1.0.9 -f publish=true
+# Build everything and publish v1.0.10
+gh workflow run release.yml -f release_tag=v1.0.10 -f publish=true
 
 # Build everything, publish nothing (artifacts stay on the run)
-gh workflow run release.yml -f release_tag=v1.0.9 -f publish=false
+gh workflow run release.yml -f release_tag=v1.0.10 -f publish=false
 ```
 
 | Job | Runner | Produces |
@@ -361,7 +361,7 @@ gradle :app:assembleRelease -PrixAbis=armeabi-v7a,arm64-v8a
 Windows, one architecture at a time:
 
 ```powershell
-./windows/scripts/build.ps1 -Runtime win-x64 -Version 1.0.9 -CoreDir core-win-x64 -Installer
+./windows/scripts/build.ps1 -Runtime win-x64 -Version 1.0.10 -CoreDir core-win-x64 -Installer
 ```
 
 macOS:

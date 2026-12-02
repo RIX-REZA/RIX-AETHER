@@ -77,17 +77,17 @@
 
 | بسته | فایل آخرین انتشار ثبت‌شده | توضیحات |
 |:--|:--|:--|
-| **اندروید · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-ARMv7.apk) | دستگاه‌های ۳۲ بیتی ARM، معماری `armeabi-v7a` |
-| **اندروید · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-ARM64.apk) | دستگاه‌های ۶۴ بیتی ARM، معماری `arm64-v8a` |
-| **اندروید · x86_64** | [`RIX-AETHER-Android-x86_64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-x86_64.apk) | شبیه‌سازها و ChromeOS، معماری `x86_64` |
-| **اندروید · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Android-Universal.apk) | هر دو معماری ARM را دارد؛ اگر مطمئن نیستید این را بردارید |
-| **ویندوز x64** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x64-Desktop-Setup.exe) | بیشتر رایانه‌ها؛ تونل کامل همراه آن است |
-| **ویندوز x86** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x86-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-x86-Desktop-Setup.exe) | ویندوز ۱۰ سی‌ودو بیتی |
-| **ویندوز ARM64** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-ARM64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-Windows-ARM64-Desktop-Setup.exe) | ویندوز روی ARM |
-| **مک · Apple silicon** | [`RIX-AETHER-macOS-ARM64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-macOS-ARM64.zip) | کلاینت نوار منو، مک ۱۱+ |
-| **مک · Intel** | [`RIX-AETHER-macOS-x64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/RIX-AETHER-macOS-x64.zip) | کلاینت نوار منو، مک ۱۱+ |
-| **هسته‌ها** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/SHA256SUMS.txt) | به‌همراه `aether-windows-*.exe` و `libaether-<abi>.so` برای به‌روزرسانی درون‌برنامه‌ای |
-| **یادداشت انتشار** | [نسخه v1.0.9](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.9) | تغییرات نسخه ۱.۰.۹ |
+| **اندروید · ARMv7** | [`RIX-AETHER-Android-ARMv7.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-ARMv7.apk) | دستگاه‌های ۳۲ بیتی ARM، معماری `armeabi-v7a` |
+| **اندروید · ARM64** | [`RIX-AETHER-Android-ARM64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-ARM64.apk) | دستگاه‌های ۶۴ بیتی ARM، معماری `arm64-v8a` |
+| **اندروید · x86_64** | [`RIX-AETHER-Android-x86_64.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-x86_64.apk) | شبیه‌سازها و ChromeOS، معماری `x86_64` |
+| **اندروید · Universal** | [`RIX-AETHER-Android-Universal.apk`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Android-Universal.apk) | هر دو معماری ARM را دارد؛ اگر مطمئن نیستید این را بردارید |
+| **ویندوز x64** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x64-Desktop-Setup.exe) | بیشتر رایانه‌ها؛ تونل کامل همراه آن است |
+| **ویندوز x86** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x86-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-x86-Desktop-Setup.exe) | ویندوز ۱۰ سی‌ودو بیتی |
+| **ویندوز ARM64** | [`پرتابل`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-ARM64-Portable.zip) · [`نصاب`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-Windows-ARM64-Desktop-Setup.exe) | ویندوز روی ARM |
+| **مک · Apple silicon** | [`RIX-AETHER-macOS-ARM64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-macOS-ARM64.zip) | کلاینت نوار منو، مک ۱۱+ |
+| **مک · Intel** | [`RIX-AETHER-macOS-x64.zip`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/RIX-AETHER-macOS-x64.zip) | کلاینت نوار منو، مک ۱۱+ |
+| **چکیده** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.10/SHA256SUMS.txt) | یک فایل کامل به‌همراه `.sha256` کنار هر فایل؛ هستهٔ جداگانه منتشر نمی‌شود |
+| **یادداشت انتشار** | [نسخه v1.0.10](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.10) | تغییرات نسخه ۱.۰.۹ |
 
 > **ارتقا از ۱.۰.۸:** زنجیرهٔ امضای v3 اجازه می‌دهد ۱.۰.۹ روی نسخهٔ قبلی بدون
 > حذف نصب نصب شود. کلید افشاشده نسخهٔ ۲۴ تا ۳۲ و کلید تازه و مخفی نسخهٔ ۳۳ به
@@ -326,11 +326,11 @@ RIX پیش از تغییر پروکسی، مقادیر قبلی را ذخیره 
 همه‌چیز با یک ورکفلو ساخته می‌شود: `.github/workflows/release.yml`. اول کامپایل Kotlin و تست‌های واحد اجرا می‌شوند، بعد هستهٔ Native و بستهٔ هر معماری موازی ساخته می‌شوند و انتشار فقط بعد از موفقیت همهٔ معماری‌ها انجام می‌شود.
 
 ```bash
-# ساخت همه‌چیز و انتشار v1.0.9
-gh workflow run release.yml -f release_tag=v1.0.9 -f publish=true
+# ساخت همه‌چیز و انتشار v1.0.10
+gh workflow run release.yml -f release_tag=v1.0.10 -f publish=true
 
 # ساخت همه‌چیز بدون انتشار (آرتیفکت‌ها روی اجرا می‌مانند)
-gh workflow run release.yml -f release_tag=v1.0.9 -f publish=false
+gh workflow run release.yml -f release_tag=v1.0.10 -f publish=false
 ```
 
 | کار | رانر | خروجی |
@@ -352,7 +352,7 @@ gradle :app:assembleRelease -PrixAbis=armeabi-v7a,arm64-v8a
 ویندوز، هر بار یک معماری:
 
 ```powershell
-./windows/scripts/build.ps1 -Runtime win-x64 -Version 1.0.9 -CoreDir core-win-x64 -Installer
+./windows/scripts/build.ps1 -Runtime win-x64 -Version 1.0.10 -CoreDir core-win-x64 -Installer
 ```
 
 مک:

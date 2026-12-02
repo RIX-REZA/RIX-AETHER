@@ -700,7 +700,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      # Needed for docs/release-notes-1.0.9.md, which is the release body.
+      # Needed for docs/release-notes-1.0.10.md, which is the release body.
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
@@ -731,16 +731,11 @@ jobs:
             [ -n "$setup" ] && cp "$setup" "release/RIX-AETHER-Windows-$arch-Desktop-Setup.exe"
           done
 
-          # Core payloads for the in-app updater.
-          for arch in x64 x86 ARM64; do
-            # The in-app updater asks for a lowercase architecture name.
-            name="$arch"; [ "$arch" = "ARM64" ] && name=arm64
-            cp "_artifacts/rix-windows-$arch/aether-windows-$arch.exe" \
-              "release/aether-windows-$name.exe"
-          done
-          for abi in arm64-v8a armeabi-v7a x86_64; do
-            cp "_artifacts/rix-native-$abi/libaether.so" "release/libaether-$abi.so"
-          done
+          # The Aether core is not published as a standalone download on this
+          # release. The app still contains it, and the in-app core check
+          # reads upstream (CluvexStudio/Aether) where it is released
+          # publicly; this repository ships RIX itself. Nothing named
+          # aether-*.exe or libaether-*.so is copied here.
 
           cd release
           # A sidecar per file, because the app downloads one file and one
@@ -764,7 +759,7 @@ jobs:
             gh release create "$TAG" release/* \
               --repo "$GITHUB_REPOSITORY" \
               --title "RIX-AETHER $VERSION — Android · Windows · macOS" \
-              --notes-file docs/release-notes-1.0.9.md
+              --notes-file docs/release-notes-1.0.10.md
           fi
 
       - name: Report

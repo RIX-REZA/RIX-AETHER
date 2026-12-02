@@ -778,8 +778,8 @@ private fun UpdateCard() {
     ) {
         Text(
             text = s.s(
-                "این بخش به مخزن همین نسخه وصل است. هسته بدون نصب دوبارهٔ برنامه به‌روز می‌شود.",
-                "This section is connected to this build's repository. The core updates without reinstalling the app."
+                "برنامه از مخزن همین نسخه و هستهٔ Aether از انتشارهای CluvexStudio/Aether بررسی می‌شود؛ دانلود داخل برنامه انجام می‌شود.",
+                "The app checks this build's repository; the core checks CluvexStudio/Aether and is downloaded inside the app."
             ),
             color = RixColors.TextMuted,
             fontSize = 11.5.sp,

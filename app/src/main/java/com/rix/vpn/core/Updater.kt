@@ -33,7 +33,20 @@ object Updater {
     const val REPO = "RIX-REZA/aether-private"
     const val RELEASES_PAGE = "https://github.com/$REPO/releases/latest"
 
+    /**
+     * The core itself is not ours. Aether is built by CluvexStudio and its
+     * releases are public, so the core check needs no token and no account:
+     * it reads their newest tag and downloads from them. This repository is
+     * only where RIX itself lives, and it is private, which is why the app
+     * check still falls back to opening the release page.
+     */
+    const val CORE_REPO = "CluvexStudio/Aether"
+    const val CORE_PAGE = "https://github.com/$CORE_REPO/releases/latest"
+    /** Version this build was made from; reported when nothing newer exists. */
+    const val BUNDLED_CORE_VERSION = "2.4.0"
+
     private const val API_LATEST = "https://api.github.com/repos/$REPO/releases/latest"
+    private const val CORE_API_LATEST = "https://api.github.com/repos/$CORE_REPO/releases/latest"
     private const val TIMEOUT_MS = 15_000
 
     data class Latest(
@@ -96,7 +109,33 @@ object Updater {
 
     suspend fun fetchLatest(): Latest = withContext(Dispatchers.IO) {
         try {
-            val body = get(API_LATEST)
+            parseRelease(get(API_LATEST), RELEASES_PAGE, wantApk = true)
+        } catch (t: Throwable) {
+            unreachable(t, RELEASES_PAGE, wantApk = true)
+        }
+    }
+
+    /** Upstream Aether, never our repository. */
+    suspend fun fetchCoreLatest(): Latest = withContext(Dispatchers.IO) {
+        try {
+            parseRelease(get(CORE_API_LATEST), CORE_PAGE, wantApk = false)
+        } catch (t: Throwable) {
+            unreachable(t, CORE_PAGE, wantApk = false)
+        }
+    }
+
+    /** A network failure is "nothing known", never an exception. */
+    private fun unreachable(t: Throwable, pageFallback: String, wantApk: Boolean): Latest {
+        val message = when {
+            t.message?.contains("404") == true ->
+                if (wantApk) "مخزن خصوصی است؛ صفحهٔ انتشار در مرورگر باز می‌شود / the repository is private"
+                else "انتشار آپ استریم خوانده نشد / no upstream release found"
+            else -> t.message ?: t.javaClass.simpleName
+        }
+        return Latest("", "", pageFallback, null, null, null, message)
+    }
+
+    private fun parseRelease(body: String, pageFallback: String, wantApk: Boolean): Latest = try {
             val root = JSONObject(body)
             val tag = root.optString("tag_name")
             val page = root.optString("html_url").ifEmpty { RELEASES_PAGE }
@@ -114,8 +153,8 @@ object Updater {
                     when {
                         // Prefer the universal APK when there is one; it is the
                         // only asset that installs on every device.
-                        name.endsWith("-Universal.apk", true) -> apk = url
-                        apk == null && name.endsWith(".apk", true) -> apk = url
+                        wantApk && name.endsWith("-Universal.apk", true) -> apk = url
+                        wantApk && apk == null && name.endsWith(".apk", true) -> apk = url
                         name == coreName -> core = url
                         name == "$coreName.sha256" -> coreSha = url
                     }
@@ -123,13 +162,17 @@ object Updater {
             }
             Latest(tag, tag.trimStart('v', 'V'), page, apk, core, coreSha)
         } catch (t: Throwable) {
-            val message = when {
-                t.message?.contains("404") == true ->
-                    "مخزن خصوصی است؛ صفحهٔ انتشار در مرورگر باز می‌شود / the repository is private"
-                else -> t.message ?: t.javaClass.simpleName
-            }
-            Latest("", "", RELEASES_PAGE, null, null, null, message)
+            unreachable(t, pageFallback, wantApk)
         }
+
+    /** Is there a newer Aether upstream than the core we shipped? */
+    suspend fun checkCore(context: Context): AppStatus = withContext(Dispatchers.IO) {
+        val local = installedCoreVersion(context)
+        val bundled = if (local == "bundled") BUNDLED_CORE_VERSION else local
+        val latest = fetchCoreLatest()
+        val available = latest.error == null && latest.version.isNotEmpty() &&
+            isNewer(latest.version, bundled)
+        AppStatus(bundled, latest, available, latest.error)
     }
 
     suspend fun checkApp(context: Context): AppStatus = withContext(Dispatchers.IO) {
@@ -146,7 +189,7 @@ object Updater {
      * the library cannot be swapped under a live tunnel.
      */
     suspend fun installCore(context: Context): Result<String> = withContext(Dispatchers.IO) {
-        val latest = fetchLatest()
+        val latest = fetchCoreLatest()
         if (latest.error != null) return@withContext Result.failure(IllegalStateException(latest.error))
         val url = latest.coreUrl
             ?: return@withContext Result.failure(IllegalStateException("هستهٔ این معماری در انتشار نیست / no core for ${abi()}"))
