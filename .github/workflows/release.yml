@@ -577,7 +577,7 @@ jobs:
         run: |
           set -euo pipefail
           RIX_VERSION="${VERSION}" RIX_BUILD=10 \
-            ./macos/build.sh "core-${{ matrix.name }}" "$( [ -d upstream/pt ] && echo upstream/pt || echo - )" \
+            ./macos/build.sh "core-${{ matrix.name }}/aether" "$( [ -d upstream/pt ] && echo upstream/pt || echo - )" \
             "dist/${{ matrix.name }}" "${{ matrix.arch }}"
           ditto -c -k --keepParent "dist/${{ matrix.name }}/RIX.app" \
             "dist/RIX-AETHER-macOS-${{ matrix.name }}.zip"
