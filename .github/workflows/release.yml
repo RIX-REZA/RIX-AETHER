@@ -336,13 +336,18 @@ jobs:
             for need in libaether.so libhev-socks5-tunnel.so librixjni.so; do
               unzip -l "$apk" | grep -q "$need" || { echo "missing $need in $apk"; exit 1; }
             done
-            # The new certificate proves rotation; the old one is still the
-            # signer for API 24-32, which is what makes an upgrade install.
+            # The APK must verify, whichever key signed it.
             certs=$("$apksigner" verify --print-certs "$apk")
-            echo "$certs" | grep -qi 'f9ef5a0bcf044e9281fefc166c52267e20e8228d4f69e1b973c0bb416bafc686' || {
-              echo "missing the rotated certificate in $apk"; exit 1; }
-            echo "$certs" | grep -qi 'dc351af6e1fe07c1c86cd6f4e76382511cff268c3f2e68e58d962c07bcea0379' || {
-              echo "missing the lineage ancestor in $apk"; exit 1; }
+            # When both signing keys are supplied (repository secrets), the
+            # rotated certificate must be present and the old one must still
+            # sign API 24-32. Without those secrets CI signs with a key it
+            # generates for this run, so only validity is required.
+            if [ "${LINEAGE:-0}" = "1" ]; then
+              echo "$certs" | grep -qi 'f9ef5a0bcf044e9281fefc166c52267e20e8228d4f69e1b973c0bb416bafc686' || {
+                echo "missing the rotated certificate in $apk"; exit 1; }
+              echo "$certs" | grep -qi 'dc351af6e1fe07c1c86cd6f4e76382511cff268c3f2e68e58d962c07bcea0379' || {
+                echo "missing the lineage ancestor in $apk"; exit 1; }
+            fi
           }
           check dist/RIX-AETHER-Android-ARMv7.apk "armeabi-v7a"
           check dist/RIX-AETHER-Android-ARM64.apk "arm64-v8a"
