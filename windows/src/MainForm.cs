@@ -57,7 +57,7 @@ public sealed class MainForm : Form
         _state = state;
 
         // No orphan tunnel. Whatever path removes this window, the elevated
-        // helper (and hev-socks5-tunnel under it) is told to stop and killed.
+        // helper (and the xray TUN engine under it) is told to stop and killed.
         Application.ApplicationExit += (_, _) => StopFullTunnel();
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {

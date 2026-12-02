@@ -394,17 +394,12 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
-          # hev publishes a win64 build only. The other architectures still
-          # build and run; the UI reports Full Tunnel as unavailable there
-          # instead of opening a mode that cannot work.
-          $hevSha = "a9209ad121a3f636f814b0bb899b6464d3ec201eabbb3a82f2aa486e32879ba7"
-          Invoke-WebRequest -Uri "https://github.com/heiher/hev-socks5-tunnel/releases/download/$env:HEV_TAG/hev-socks5-tunnel-win64.zip" -OutFile hev.zip
-          $actual = (Get-FileHash hev.zip -Algorithm SHA256).Hash.ToLower()
-          if ($actual -ne $hevSha) { throw "hev archive is $actual, expected $hevSha" }
-          Expand-Archive hev.zip -DestinationPath hev -Force
-          Copy-Item "hev/hev-socks5-tunnel/hev-socks5-tunnel.exe" "core-${{ matrix.rid }}/hev-socks5-tunnel.exe"
-          Copy-Item "hev/hev-socks5-tunnel/wintun.dll" "core-${{ matrix.rid }}/wintun.dll"
-          Copy-Item "hev/hev-socks5-tunnel/msys-2.0.dll" "core-${{ matrix.rid }}/msys-2.0.dll"
+          # Xray-core TUN engine + Wintun ship in windows/core in source (no
+          # MSYS2, no hev-socks5-tunnel). The x64 build uses Full Tunnel; other
+          # architectures still build and report Full Tunnel as unavailable.
+          if (-not (Test-Path "core-${{ matrix.rid }}")) { New-Item -ItemType Directory "core-${{ matrix.rid }}" | Out-Null }
+          if (Test-Path "windows/core/xray.exe") { Copy-Item "windows/core/xray.exe" "core-${{ matrix.rid }}/xray.exe" -Force }
+          if (Test-Path "windows/core/wintun.dll") { Copy-Item "windows/core/wintun.dll" "core-${{ matrix.rid }}/wintun.dll" -Force }
 
       - name: Install Inno Setup
         run: choco install innosetup --no-progress -y

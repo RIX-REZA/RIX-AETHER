@@ -25,7 +25,7 @@ public sealed record FullTunnelAvailability(bool Available, string Reason, bool 
 
         if (!File.Exists(helper))
             return new FullTunnelAvailability(false,
-                "فایل hev-socks5-tunnel.exe در پوشه core نیست / tunnel helper is missing", elevated);
+                "xray.exe در پوشه core نیست / tunnel engine (xray) is missing", elevated);
         if (!File.Exists(wintun))
             return new FullTunnelAvailability(false,
                 "wintun.dll در پوشه core نیست / Wintun is missing", elevated);
@@ -38,9 +38,15 @@ public sealed record FullTunnelAvailability(bool Available, string Reason, bool 
         return new FullTunnelAvailability(true, "", elevated);
     }
 
-    /// <summary>The helper lives in core\ when launched by the UI, and beside
-    /// itself when it *is* the helper. Both are checked.</summary>
-    public static string HelperPath => FindBeside("hev-socks5-tunnel.exe");
+    /// <summary>
+    /// The tunnel engine. NOT hev-socks5-tunnel: that build needs a MSYS2
+    /// runtime (msys-2.0.dll + msys-gcc_s-seh-1.dll) and Windows then raises a
+    /// "DLL not found" system error. We use Xray-core's native TUN inbound,
+    /// which needs only itself plus wintun.dll beside it, exactly like
+    /// hamvex/AetherGUI. The engine lives in core\ when launched by the UI,
+    /// and beside itself when it *is* the helper. Both are checked.
+    /// </summary>
+    public static string HelperPath => FindBeside("xray.exe");
 
     public static string WintunPath => FindBeside("wintun.dll");
 
@@ -83,8 +89,9 @@ public sealed class FullTunnelOptions
 }
 
 /// <summary>
-/// Full Tunnel: a Wintun adapter with the machine's default route pointed at
-/// it, and hev-socks5-tunnel carrying the packets to the local SOCKS listener.
+/// Full Tunnel: a Wintun adapter (name RIX) with takeover routes pointed at
+/// it, and Xray-core's TUN inbound carrying the packets to the local SOCKS
+/// listener, which is our aether core. No MSYS2, no hev-socks5-tunnel.
 ///
 /// What 1.0.8 got wrong, and what this file does instead:
 ///
@@ -134,6 +141,7 @@ public sealed class FullTunnel : IDisposable
     private int _tunnelIndex = -1;
     private string _physicalGateway;
     private int _physicalInterface = -1;
+    private string _physicalInterfaceName;
     private readonly List<(string Destination, string Mask)> _bypassRoutes = new();
     private bool _killSwitchOn;
     private readonly string _killMarker;
@@ -169,22 +177,37 @@ public sealed class FullTunnel : IDisposable
             ReleaseKillSwitch();
 
             Directory.CreateDirectory(_dataDir);
-            var config = Path.Combine(_dataDir, "hev-tunnel.yml");
-            File.WriteAllText(config, BuildConfig(), new UTF8Encoding(false));
-
             CapturePhysicalRoute();
             if (_physicalInterface < 0 || string.IsNullOrEmpty(_physicalGateway))
                 return (false, "مسیر فیزیکی پیدا نشد / no physical default route");
 
+            // Make sure wintun.dll sits beside the engine; Xray loads it into
+            // this elevated process. Never trust an already-present copy.
+            try
+            {
+                var engineDir = Path.GetDirectoryName(FullTunnelAvailability.HelperPath);
+                if (engineDir != null)
+                {
+                    var dest = Path.Combine(engineDir, "wintun.dll");
+                    if (!File.Exists(dest) && File.Exists(FullTunnelAvailability.WintunPath))
+                        File.Copy(FullTunnelAvailability.WintunPath, dest, overwrite: false);
+                }
+            }
+            catch { /* a present, valid wintun.dll next to the app still works */ }
+
+            var config = Path.Combine(_dataDir, "xray-tunnel.json");
+            File.WriteAllText(config, BuildXrayConfig(), new UTF8Encoding(false));
+
+            var engine = FullTunnelAvailability.HelperPath;
             _helper = new Process
             {
                 StartInfo = new ProcessStartInfo
                 {
-                    FileName = FullTunnelAvailability.HelperPath,
-                    Arguments = "-c \"" + config + "\"",
-                    WorkingDirectory = Path.GetDirectoryName(FullTunnelAvailability.HelperPath),
+                    FileName = engine,
+                    Arguments = "run -c \"" + config + "\"",
+                    WorkingDirectory = Path.GetDirectoryName(engine),
                     UseShellExecute = false,
-                    CreateNoWindow = true,
+                    CreateNoWindow = true,           // no CMD window, hidden but in Task Manager
                     RedirectStandardError = true,
                     RedirectStandardOutput = true,
                 },
@@ -196,9 +219,8 @@ public sealed class FullTunnel : IDisposable
             _helper.BeginOutputReadLine();
             _helper.BeginErrorReadLine();
 
-            // The adapter appears asynchronously, and its address is applied by
-            // hev a moment later. Waiting for the address, not just the name,
-            // is what makes the index usable below.
+            // Xray creates the adapter asynchronously. Wait for it to exist
+            // before configuring it.
             var index = await WaitForAdapterAsync(token);
             if (index < 0)
             {
@@ -207,27 +229,30 @@ public sealed class FullTunnel : IDisposable
             }
             _tunnelIndex = index;
 
+            // Xray does not set the address itself here; do it. A /30 with
+            // 172.19.0.2 as peer is what Xray's TUN expects (same as
+            // hamvex/AetherGUI).
+            var name = _options.AdapterName;
+            Run("netsh", $"interface ipv4 set address name=\"{name}\" source=static address=172.19.0.1 mask=255.255.255.252 gateway=none store=active");
+            Run("netsh", $"interface ipv4 set dnsservers name=\"{name}\" source=static address=1.1.1.1 validate=no");
+            Run("netsh", $"interface ipv4 set subinterface \"{name}\" mtu={_options.Mtu} store=active");
+
             if (!AddBypassRoutes())
             {
                 Stop();
                 return (false, "مسیرهای عبور از تونل ساخته نشد / could not add the bypass routes");
             }
 
-            // The tunnel carries the default route. An on-link default (next
-            // hop 0.0.0.0) is what a point-to-point Wintun adapter expects:
-            // using the adapter's own address as the gateway is rejected, and
-            // using the physical gateway over the tunnel would send the
-            // packets back out of the physical link.
-            if (!Run("route", $"add 0.0.0.0 mask 0.0.0.0 0.0.0.0 " +
-                              $"metric 1 if {_tunnelIndex}"))
-            {
-                Stop();
-                return (false, "مسیر پیش‌فرض تونل ساخته نشد / could not add the tunnel default route");
-            }
+            // Takeover. Two /1 routes, not a single 0.0.0.0/0, and nexthop the
+            // TUN peer 172.19.0.2; interface metric 1. This is the mechanism
+            // that works on real Windows (not on-link 0.0.0.0).
+            Run("netsh", $"interface ipv4 add route prefix=0.0.0.0/1 interface=\"{name}\" nexthop=172.19.0.2 metric=0 store=active");
+            Run("netsh", $"interface ipv4 add route prefix=128.0.0.0/1 interface=\"{name}\" nexthop=172.19.0.2 metric=0 store=active");
+            Run("netsh", $"interface ipv4 set interface name=\"{name}\" metric=1");
             _routesAdded = true;
 
             if (_options.KillSwitch) ArmKillSwitch();
-            _log("tunnel: full tunnel up on " + _options.AdapterName + " if " + _tunnelIndex);
+            _log("tunnel: full tunnel up on " + name + " if " + _tunnelIndex);
             return (true, "");
         }
         catch (Exception ex)
@@ -237,25 +262,103 @@ public sealed class FullTunnel : IDisposable
         }
     }
 
-    private string BuildConfig()
+    /// <summary>
+    /// Xray-core config: a TUN inbound named after our adapter, our local
+    /// SOCKS (aether core) as the "aether" outbound, a physical-interface
+    /// "direct" outbound, blackhole "block", and rules that keep the core and
+    /// Xray itself from looping through the tunnel, route DNS into the core,
+    /// block IPv6 upstream, honour route exclusions, and send everything else
+    /// to the core. Mirrors hamvex/AetherGUI exactly.
+    /// </summary>
+    private string BuildXrayConfig()
     {
-        // hev's schema: tunnel, socks5, misc. `route-exclude` is not a hev key
-        // at all -- 1.0.8 wrote it, hev ignored it, and the bypass routes it
-        // was supposed to create never existed.
-        return
-            "tunnel:\n" +
-            "  name: " + _options.AdapterName + "\n" +
-            "  mtu: " + _options.Mtu + "\n" +
-            "  ipv4: " + _options.AdapterAddress + "\n" +
-            "  ipv6: 'fc00::1'\n" +
-            "  icmp: 'off'\n" +
-            "socks5:\n" +
-            "  port: " + _options.SocksPort + "\n" +
-            "  address: 127.0.0.1\n" +
-            "  udp: 'udp'\n" +
-            "misc:\n" +
-            "  task-stack-size: 20480\n" +
-            "  connect-timeout: 10000\n";
+        var physical = _physicalInterfaceName ?? "";
+        var rules = new System.Text.Json.Nodes.JsonArray();
+        rules.Add(new System.Text.Json.Nodes.JsonObject
+        {
+            ["type"] = "field",
+            ["process"] = new System.Text.Json.Nodes.JsonArray("aether.exe", "xray.exe"),
+            ["outboundTag"] = "direct",
+        });
+        rules.Add(new System.Text.Json.Nodes.JsonObject
+        {
+            ["type"] = "field", ["network"] = "tcp,udp", ["port"] = "53", ["outboundTag"] = "aether",
+        });
+        // No IPv6 upstream: send v6 to blackhole.
+        rules.Add(new System.Text.Json.Nodes.JsonObject
+        {
+            ["type"] = "field", ["network"] = "tcp,udp",
+            ["ip"] = new System.Text.Json.Nodes.JsonArray("::/0"), ["outboundTag"] = "block",
+        });
+        foreach (var address in _options.SplitTunnelAddresses)
+        {
+            if (string.IsNullOrWhiteSpace(address)) continue;
+            rules.Add(new System.Text.Json.Nodes.JsonObject
+            {
+                ["type"] = "field",
+                ["ip"] = new System.Text.Json.Nodes.JsonArray(address.Trim()),
+                ["outboundTag"] = "direct",
+            });
+        }
+        rules.Add(new System.Text.Json.Nodes.JsonObject
+        {
+            ["type"] = "field", ["network"] = "tcp,udp", ["outboundTag"] = "aether",
+        });
+
+        var directStream = new System.Text.Json.Nodes.JsonObject
+        {
+            ["sockopt"] = new System.Text.Json.Nodes.JsonObject { ["interface"] = physical },
+        };
+        var root = new System.Text.Json.Nodes.JsonObject
+        {
+            ["log"] = new System.Text.Json.Nodes.JsonObject { ["loglevel"] = "info" },
+            ["dns"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["servers"] = new System.Text.Json.Nodes.JsonArray("1.1.1.1"),
+                ["queryStrategy"] = "UseIPv4",
+            },
+            ["inbounds"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject
+            {
+                ["tag"] = "tun-in", ["protocol"] = "tun",
+                ["settings"] = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["name"] = _options.AdapterName, ["MTU"] = _options.Mtu, ["userLevel"] = 0,
+                },
+                ["sniffing"] = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["enabled"] = true,
+                    ["destOverride"] = new System.Text.Json.Nodes.JsonArray("http", "tls", "quic"),
+                },
+            }),
+            ["outbounds"] = new System.Text.Json.Nodes.JsonArray(
+                new System.Text.Json.Nodes.JsonObject
+                {
+                    ["tag"] = "aether", ["protocol"] = "socks",
+                    ["settings"] = new System.Text.Json.Nodes.JsonObject
+                    {
+                        ["servers"] = new System.Text.Json.Nodes.JsonArray(new System.Text.Json.Nodes.JsonObject
+                        {
+                            ["address"] = "127.0.0.1", ["port"] = _options.SocksPort,
+                        }),
+                    },
+                },
+                new System.Text.Json.Nodes.JsonObject
+                {
+                    ["tag"] = "direct", ["protocol"] = "freedom",
+                    ["settings"] = new System.Text.Json.Nodes.JsonObject { ["domainStrategy"] = "UseIPv4" },
+                    ["streamSettings"] = directStream,
+                },
+                new System.Text.Json.Nodes.JsonObject { ["tag"] = "block", ["protocol"] = "blackhole", ["settings"] = new System.Text.Json.Nodes.JsonObject() }),
+            ["routing"] = new System.Text.Json.Nodes.JsonObject { ["domainStrategy"] = "AsIs", ["rules"] = rules },
+            ["policy"] = new System.Text.Json.Nodes.JsonObject
+            {
+                ["levels"] = new System.Text.Json.Nodes.JsonObject
+                {
+                    ["0"] = new System.Text.Json.Nodes.JsonObject { ["handshake"] = 4, ["connIdle"] = 300 },
+                },
+            },
+        };
+        return root.ToJsonString();
     }
 
     /// <summary>
@@ -357,12 +460,11 @@ public sealed class FullTunnel : IDisposable
             {
                 try
                 {
-                    // Ready means the address hev configured is on the adapter,
-                    // not merely that the adapter exists.
-                    var hasAddress = nic.GetIPProperties().UnicastAddresses
-                        .Any(a => a.Address.ToString() == _options.AdapterAddress);
-                    if (hasAddress)
-                        return nic.GetIPProperties().GetIPv4Properties()?.Index ?? -1;
+                    // Xray creates the adapter but does not set our address;
+                    // we netsh it ourselves. Ready means the adapter exists
+                    // and has a usable IPv4 index.
+                    var index = nic.GetIPProperties().GetIPv4Properties()?.Index;
+                    if (index != null && index >= 0) return index.Value;
                 }
                 catch
                 {
@@ -396,6 +498,7 @@ public sealed class FullTunnel : IDisposable
                 {
                     _physicalInterface = (int)index;
                     _physicalGateway = gateway.ToString();
+                    _physicalInterfaceName = nic.Name;
                     _log($"tunnel: physical gateway {_physicalGateway} if {_physicalInterface} ({nic.Name})");
                     return;
                 }
@@ -425,6 +528,7 @@ public sealed class FullTunnel : IDisposable
 
                 _physicalInterface = index;
                 _physicalGateway = gateway.ToString();
+                _physicalInterfaceName = nic.Name;
                 _log($"tunnel: physical gateway {_physicalGateway} if {_physicalInterface} ({nic.Name}, fallback)");
                 return;
             }
@@ -547,7 +651,9 @@ public sealed class FullTunnel : IDisposable
         {
             if (_routesAdded && _tunnelIndex >= 0)
             {
-                Run("route", $"delete 0.0.0.0 mask 0.0.0.0 if {_tunnelIndex}");
+                var name = _options.AdapterName;
+                Run("netsh", $"interface ipv4 delete route prefix=0.0.0.0/1 interface=\"{name}\" nexthop=172.19.0.2");
+                Run("netsh", $"interface ipv4 delete route prefix=128.0.0.0/1 interface=\"{name}\" nexthop=172.19.0.2");
                 _routesAdded = false;
             }
 

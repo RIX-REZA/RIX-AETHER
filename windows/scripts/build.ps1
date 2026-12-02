@@ -62,7 +62,7 @@ if ($LASTEXITCODE -ne 0) { throw "tunnel helper publish failed for $Runtime" }
 # The helper is published with its own runtime files when single-file is off
 # for a RID; keep only what the app needs.
 Get-ChildItem $coreOut -File |
-    Where-Object { $_.Name -notin @('RIX-Tunnel.exe', 'hev-socks5-tunnel.exe', 'wintun.dll', 'msys-2.0.dll', 'msys-gcc_s-seh-1.dll') } |
+    Where-Object { $_.Name -notin @('RIX-Tunnel.exe', 'xray.exe', 'wintun.dll') } |
     Remove-Item -Force
 
 # ---- the core
@@ -74,27 +74,14 @@ if ($CoreDir) {
     if (Test-Path (Join-Path $CoreDir 'LICENSES')) {
         Copy-Item (Join-Path $CoreDir 'LICENSES') (Join-Path $coreOut 'LICENSES') -Recurse -Force
     }
-    # Full Tunnel payload. hev-socks5-tunnel.exe and its runtime DLLs ship in
-    # windows/core in source and are not optional on x64; a CoreDir may override them.
+    # Full Tunnel payload. Xray-core TUN engine + Wintun ship in windows/core
+    # in source; no MSYS2, no hev-socks5-tunnel. A CoreDir may override them.
     $bundledCore = Join-Path $root 'core'
-    foreach ($name in @('hev-socks5-tunnel.exe', 'wintun.dll', 'msys-2.0.dll', 'msys-gcc_s-seh-1.dll')) {
+    foreach ($name in @('xray.exe', 'wintun.dll')) {
         $source = $null
         if ($CoreDir -and (Test-Path (Join-Path $CoreDir $name))) { $source = Join-Path $CoreDir $name }
         elseif (Test-Path (Join-Path $bundledCore $name)) { $source = Join-Path $bundledCore $name }
         if ($source) { Copy-Item $source (Join-Path $coreOut $name) -Force }
-    }
-    # And if a local build still has nothing, fetch upstream hev-socks5-tunnel 2.19.3.
-    if (-not (Test-Path (Join-Path $coreOut 'hev-socks5-tunnel.exe'))) {
-        Write-Host 'fetching hev-socks5-tunnel-win64.zip from upstream' -ForegroundColor Yellow
-        $hevZip = Join-Path $env:TEMP 'hev-socks5-tunnel-win64.zip'
-        Invoke-WebRequest -Uri 'https://github.com/heiher/hev-socks5-tunnel/releases/download/2.19.3/hev-socks5-tunnel-win64.zip' -OutFile $hevZip
-        $hevOut = Join-Path $env:TEMP 'hev-socks5-tunnel'
-        Expand-Archive -Path $hevZip -DestinationPath $hevOut -Force
-        $hevDir = Join-Path $hevOut 'hev-socks5-tunnel'
-        foreach ($name in @('hev-socks5-tunnel.exe', 'wintun.dll', 'msys-2.0.dll')) {
-            $p = Join-Path $hevDir $name
-            if (Test-Path $p) { Copy-Item $p (Join-Path $coreOut $name) -Force }
-        }
     }
     $hash = (Get-FileHash (Join-Path $coreOut 'aether.exe') -Algorithm SHA256).Hash.ToLower()
     Set-Content (Join-Path $coreOut 'aether.sha256') $hash -NoNewline
