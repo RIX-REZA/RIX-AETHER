@@ -89,6 +89,10 @@
 | **هسته‌ها** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/SHA256SUMS.txt) | به‌همراه `aether-windows-*.exe` و `libaether-<abi>.so` برای به‌روزرسانی درون‌برنامه‌ای |
 | **یادداشت انتشار** | [نسخه v1.0.9](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.9) | تغییرات نسخه ۱.۰.۹ |
 
+> **ارتقا از ۱.۰.۸:** زنجیرهٔ امضای v3 اجازه می‌دهد ۱.۰.۹ روی نسخهٔ قبلی بدون
+> حذف نصب نصب شود. کلید افشاشده نسخهٔ ۲۴ تا ۳۲ و کلید تازه و مخفی نسخهٔ ۳۳ به
+> بعد را با سند چرخش امضا میکند. جزئیات در [SECURITY.md](SECURITY.md).
+
 <details>
   <summary><strong>📦 یکپارچگی فایل انتشار · SHA-256</strong></summary>
 

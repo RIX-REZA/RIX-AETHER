@@ -142,6 +142,12 @@ Each APK contains the Aether core (`libaether.so`), the tun2socks engine
 (`libhev-socks5-tunnel.so`), the JNI bridge (`librixjni.so`) and the Psiphon
 Android library.
 
+The signing key has been rotated. A v3 lineage links the old, disclosed
+certificate (`DC:35:1A…`) to a new key held only as a repository secret
+(`F9:EF:5A…`). Every APK carries both signatures so an existing 1.0.8
+installation updates in place on Android 7–16; no uninstall is needed. See
+`SECURITY.md`.
+
 ---
 
 ## Windows

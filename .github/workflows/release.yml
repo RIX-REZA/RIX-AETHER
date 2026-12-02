@@ -246,18 +246,20 @@ jobs:
             echo "collected ${abi}: $(ls "${dir}" | tr '\n' ' ')"
           done
 
-      - name: Restore the signing key
+      - name: Restore the signing keys
         env:
           RIX_KEYSTORE_SECRET: ${{ secrets.RIX_KEYSTORE_B64 }}
+          RIX_OLD_KEYSTORE_SECRET: ${{ secrets.RIX_KEYSTORE_OLD_B64 }}
         run: |
           set -euo pipefail
-          if [ -z "${RIX_KEYSTORE_SECRET:-}" ]; then
-            echo "::error::secrets.RIX_KEYSTORE_B64 is not set; a release APK must be signed."
+          if [ -z "${RIX_KEYSTORE_SECRET:-}" ] || [ -z "${RIX_OLD_KEYSTORE_SECRET:-}" ]; then
+            echo "::error::Both signing keys are required: RIX_KEYSTORE_B64 and RIX_KEYSTORE_OLD_B64."
             exit 1
           fi
           mkdir -p keystore
           printf '%s' "$RIX_KEYSTORE_SECRET" | base64 -d > keystore/rix.p12
-          chmod 600 keystore/rix.p12
+          printf '%s' "$RIX_OLD_KEYSTORE_SECRET" | base64 -d > keystore/rix-old.p12
+          chmod 600 keystore/rix.p12 keystore/rix-old.p12
 
       - uses: gradle/actions/setup-gradle@v4
         with:
@@ -277,6 +279,41 @@ jobs:
           build "x86_64"                    "RIX-AETHER-Android-x86_64.apk"
           build "armeabi-v7a,arm64-v8a"     "RIX-AETHER-Android-Universal.apk"
 
+      # The disclosed key cannot simply be replaced: an APK signed by a new
+      # key does not install over one signed by the old key. Build an APK
+      # Signature Scheme v3 lineage so API 28+ upgrades to the new key while
+      # API 24-32 keep verifying with the old one. Nothing is published until
+      # all four APKs carry the lineage.
+      - name: Rotate the signing key with a v3 lineage
+        run: |
+          set -euo pipefail
+          bt=$(find "${ANDROID_HOME}/build-tools" -maxdepth 1 -type d | sort | tail -1)
+          apksigner="$bt/apksigner"
+          zipalign="$bt/zipalign"
+          common=(--ks-pass pass:rix-signing-2026 --key-pass pass:rix-signing-2026)
+          "$apksigner" rotate --out keystore/lineage.bin \
+            --old-signer --ks keystore/rix-old.p12 "${common[@]}" --ks-key-alias rix \
+            --new-signer --ks keystore/rix.p12 "${common[@]}" --ks-key-alias rix
+
+          rotate() {
+            local apk="$1" stripped="keystore/stripped.apk" aligned="keystore/aligned.apk"
+            python3 - "$apk" "$stripped" <<'PYCODE'
+          import sys
+          import zipfile
+          with zipfile.ZipFile(sys.argv[1]) as zin, zipfile.ZipFile(sys.argv[2], "w") as zout:
+              for entry in zin.infolist():
+                  if entry.filename.startswith("META-INF/"):
+                      continue
+                  zout.writestr(entry, zin.read(entry.filename))
+          PYCODE
+            "$zipalign" -f 4 "$stripped" "$aligned"
+            "$apksigner" sign --min-sdk-version 24 \
+              --ks keystore/rix-old.p12 "${common[@]}" --ks-key-alias rix \
+              --next-signer --ks keystore/rix.p12 "${common[@]}" --ks-key-alias rix \
+              --lineage keystore/lineage.bin --out "$apk" "$aligned"
+          }
+          for apk in dist/*.apk; do rotate "$apk"; done
+
       - name: Verify ABI contents and signatures
         run: |
           set -euo pipefail
@@ -289,7 +326,13 @@ jobs:
             for need in libaether.so libhev-socks5-tunnel.so librixjni.so; do
               unzip -l "$apk" | grep -q "$need" || { echo "missing $need in $apk"; exit 1; }
             done
-            "$apksigner" verify --print-certs "$apk" | head -4
+            # The new certificate proves rotation; the old one is still the
+            # signer for API 24-32, which is what makes an upgrade install.
+            certs=$("$apksigner" verify --print-certs "$apk")
+            echo "$certs" | grep -qi 'f9ef5a0bcf044e9281fefc166c52267e20e8228d4f69e1b973c0bb416bafc686' || {
+              echo "missing the rotated certificate in $apk"; exit 1; }
+            echo "$certs" | grep -qi 'dc351af6e1fe07c1c86cd6f4e76382511cff268c3f2e68e58d962c07bcea0379' || {
+              echo "missing the lineage ancestor in $apk"; exit 1; }
           }
           check dist/RIX-AETHER-Android-ARMv7.apk "armeabi-v7a"
           check dist/RIX-AETHER-Android-ARM64.apk "arm64-v8a"
@@ -470,17 +513,19 @@ jobs:
 
   macos:
     name: macOS ${{ matrix.name }}
-    runs-on: macos-14
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         include:
           - name: arm64
+            runner: macos-15
             target: aarch64-apple-darwin
             arch: arm64
             upstream: aether-macos-arm64.tar.gz
           - name: x64
+            runner: macos-15-intel
             target: x86_64-apple-darwin
             arch: x86_64
             upstream: aether-macos-x86_64.tar.gz
@@ -549,7 +594,7 @@ jobs:
 
   ios:
     name: iOS (gated on Apple signing)
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4

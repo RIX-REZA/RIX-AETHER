@@ -89,6 +89,10 @@
 | **Cores** | [`SHA256SUMS.txt`](https://github.com/RIX-REZA/aether-private/releases/download/v1.0.9/SHA256SUMS.txt) | Also `aether-windows-*.exe` and `libaether-<abi>.so` for the in-app updater |
 | **Release Notes** | [v1.0.9](https://github.com/RIX-REZA/aether-private/releases/tag/v1.0.9) | What changed in 1.0.9 |
 
+> **Upgrading from 1.0.8:** a v3 signing lineage lets 1.0.9 install over the
+> old build without uninstalling. The disclosed key signs API 24–32 and a new,
+> secret-held key signs API 33+ with proof of rotation. See [SECURITY.md](SECURITY.md).
+
 <details>
   <summary><strong>📦 Release integrity · SHA-256</strong></summary>
 

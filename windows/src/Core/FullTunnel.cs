@@ -213,10 +213,12 @@ public sealed class FullTunnel : IDisposable
                 return (false, "مسیرهای عبور از تونل ساخته نشد / could not add the bypass routes");
             }
 
-            // The tunnel carries the default route. The physical default is
-            // left in place; metric 1 on this one wins and, more importantly,
-            // deleting it later is scoped to this interface.
-            if (!Run("route", $"add 0.0.0.0 mask 0.0.0.0 {_options.AdapterAddress} " +
+            // The tunnel carries the default route. An on-link default (next
+            // hop 0.0.0.0) is what a point-to-point Wintun adapter expects:
+            // using the adapter's own address as the gateway is rejected, and
+            // using the physical gateway over the tunnel would send the
+            // packets back out of the physical link.
+            if (!Run("route", $"add 0.0.0.0 mask 0.0.0.0 0.0.0.0 " +
                               $"metric 1 if {_tunnelIndex}"))
             {
                 Stop();
@@ -307,8 +309,15 @@ public sealed class FullTunnel : IDisposable
         return ok;
     }
 
-    private bool AddRoute(string destination, string mask, string gateway, int index) =>
-        Run("route", $"add {destination} mask {mask} {gateway} metric 5 if {index}");
+    private bool AddRoute(string destination, string mask, string gateway, int index)
+    {
+        var args = $"{destination} mask {mask} {gateway} metric 5 if {index}";
+        if (Run("route", "add " + args)) return true;
+        // "Object already exists" is what a route left by an interrupted
+        // session looks like. Replace it instead of failing the whole tunnel.
+        Run("route", $"delete {destination} mask {mask} if {index}");
+        return Run("route", "add " + args);
+    }
 
     /// <summary>Splits "a.b.c.d/nn" into a network address and dotted mask.</summary>
     private static bool TryParseCidr(string cidr, out string network, out string mask)
@@ -519,8 +528,11 @@ public sealed class FullTunnel : IDisposable
                 or NetworkInterfaceType.Tunnel) continue;
             if (nic.Name.Equals(_options.AdapterName, StringComparison.OrdinalIgnoreCase)) continue;
             if (nic.OperationalStatus != OperationalStatus.Up) continue;
-            if (nic.GetIPProperties().GetIPv4Properties()?.Index is not { } index) continue;
-            if (index == _physicalInterface) yield return nic;
+            if (nic.GetIPProperties().GetIPv4Properties() is null) continue;
+            // Every live physical link, not only the one that carried the
+            // connect: switching from Wi-Fi to Ethernet must not turn the
+            // kill switch into a suggestion.
+            yield return nic;
         }
     }
 

@@ -19,13 +19,12 @@ What that does and does not mean:
 - Checksums published with a release only help if the user compares them; they
   are not a substitute for a key that was never published.
 
-A build attestation is the one check that survives all of this. Official builds
-now carry a GitHub build-provenance attestation, which binds the artifact's
-digest to this repository and to the workflow that produced it, and which a fork
-cannot obtain for its own binary. The README documents the command. The signing
-certificate fingerprint is still printed on every build and is still in the
-release notes, but read it as "signed by our key, or by whoever else has it" --
-which, until the rotation above happens, is everyone.
+These releases do **not** carry a GitHub build-provenance attestation, so
+`gh attestation verify` is not available for them. The checksum in the release
+binds a file to the workflow's output only if the release page itself is
+trusted. The signing certificate printed by `apksigner verify --print-certs` is
+still useful as a change detector, but read it as "signed by a key in the
+lineage", not as proof that only this project could have signed it.
 
 ### What the repository does now
 
@@ -64,39 +63,34 @@ Removing the file from the tip of the branch does not remove it from history.
 History rewriting would break every clone and fork and cannot recall copies
 that already exist, so it is not presented here as a fix.
 
-### Rotation, without silently breaking updates
+### Rotation, completed in 1.0.9
 
 A new key cannot sign an update for an installation that trusts the old one.
-Android offers APK Signature Scheme v3 **proof-of-rotation**, which lets a new
-key be signed as the successor of the old one -- but the platform only checks
-that lineage from **Android 9 (API 28)** onwards. On API 24–27 the update is
-rejected, and the user must uninstall and reinstall.
+1.0.9 rotates from the disclosed key
+(`DC:35:1A:…`, the ancestor) to a key generated offline and stored **only** as
+the repository secret `RIX_KEYSTORE_B64`
+(`F9:EF:5A:0B:CF:04:4E:92:81:FE:FC:16:6C:52:26:7E:20:E8:22:8D:4F:69:E1:B9:73:C0:BB:41:6B:AF:C6:86`).
 
-Because of that, rotation is a release decision, not a build detail. The plan
-that keeps existing users working:
+The release workflow builds an APK Signature Scheme v3 lineage with
+`apksigner rotate` and signs every APK with **both** signers:
 
-1. Generate the new key offline (for example
-   `keytool -genkeypair -keystore rix-v2.p12 -alias rix -keyalg RSA -keysize 4096 -validity 10000`),
-   with a new password that is not written into the repository.
-2. Keep the old key available **only** for one transition release, and sign
-   that release with a v3 rotation lineage that names the new key as the
-   successor. `apksigner` does this with
-   `--lineage <lineage.bin> --rotation-min-sdk-version 28`. The lineage file is
-   generated once with `apksigner rotate` and must be backed up with the new
-   key.
-3. Document in the release notes that users on Android 7.0–8.1 must reinstall
-   once (and that exporting settings first avoids losing them).
-4. After that release, sign only with the new key. The old key and its lineage
-   are retired; the old key must never be used for a new distribution channel.
-5. Never commit either key, and store the new one only as the *secret*
-   `RIX_KEYSTORE_B64` -- never as a variable, and never with the password
-   written into `app/build.gradle.kts` as it is today (`storePassword` falls back
-   to a literal when `RIX_KEYSTORE_PASS` is unset, and that literal is in this
-   public repository beside a key whose ciphertext has now been published twice).
+- the old key signs v2, which is what Android 7.0–8.1 (API 24–32) verifies;
+- the new key signs v3 and v3.1, with the lineage as proof of succession, which
+  is what Android 9+ verifies.
 
-Until that release happens, CI keeps signing with the disclosed key so that
-installed apps can still update in place. That is a deliberate compatibility
-choice, not a claim that the key is safe.
+The result is that an existing installation can update in place on every
+supported Android version — no uninstall is required — while new devices are
+anchored to the new key. `apksigner verify --print-certs` on a 1.0.9 APK prints
+both certificates with their SDK ranges.
+
+The old key is retained **only** as the secret `RIX_KEYSTORE_OLD_B64` for the
+lineage. It must never be used for a new distribution channel. The lineage file
+is regenerated inside the job from the two secrets, so it is never committed and
+never has to be backed up separately: the two keys are the backup.
+
+The password fallback in `app/build.gradle.kts` is still a literal. It is not a
+secret on its own — both keys are protected by their secret storage — but it is
+why the password must not be treated as a defence.
 
 ### The run logs that carry it
 
