@@ -168,7 +168,7 @@ object Updater {
     /** Is there a newer Aether upstream than the core we shipped? */
     suspend fun checkCore(context: Context): AppStatus = withContext(Dispatchers.IO) {
         val local = installedCoreVersion(context)
-        val bundled = if (local == "bundled") BUNDLED_CORE_VERSION else local
+        val bundled = if (local == "bundled" || local == "custom") BUNDLED_CORE_VERSION else local
         val latest = fetchCoreLatest()
         val available = latest.error == null && latest.version.isNotEmpty() &&
             isNewer(latest.version, bundled)
