@@ -733,7 +733,10 @@ jobs:
 
           # Core payloads for the in-app updater.
           for arch in x64 x86 ARM64; do
-            cp "_artifacts/rix-windows-$arch/aether-windows-$arch.exe" release/
+            # The in-app updater asks for a lowercase architecture name.
+            name="$arch"; [ "$arch" = "ARM64" ] && name=arm64
+            cp "_artifacts/rix-windows-$arch/aether-windows-$arch.exe" \
+              "release/aether-windows-$name.exe"
           done
           for abi in arm64-v8a armeabi-v7a x86_64; do
             cp "_artifacts/rix-native-$abi/libaether.so" "release/libaether-$abi.so"
