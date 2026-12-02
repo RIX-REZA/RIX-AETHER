@@ -56,6 +56,14 @@ public sealed class MainForm : Form
     {
         _state = state;
 
+        // No orphan tunnel. Whatever path removes this window, the elevated
+        // helper (and hev-socks5-tunnel under it) is told to stop and killed.
+        Application.ApplicationExit += (_, _) => StopFullTunnel();
+        AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+        {
+            try { StopFullTunnel(); } catch { }
+        };
+
         // A ranking older than a day is a guess about a network that has
         // since changed; the core's own path is a better first attempt then,
         // and the launch scan refreshes the pool within seconds.

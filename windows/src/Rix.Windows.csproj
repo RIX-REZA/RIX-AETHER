@@ -62,4 +62,12 @@
     <EmbeddedResource Include="ui\**\*" LogicalName="ui/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
+
+  <ItemGroup>
+    <!-- hev-socks5-tunnel.exe + its runtime DLLs (wintun, msys) ship in
+         windows/core in source. They are copied beside the app in `core` so
+         Full Tunnel finds them without a separate download. -->
+    <Content Include="..\core\*.*" CopyToOutputDirectory="PreserveNewest" Link="core\%(Filename)%(Extension)" />
+  </ItemGroup>
+
 </Project>
