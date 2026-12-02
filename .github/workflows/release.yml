@@ -655,6 +655,11 @@ jobs:
     permissions:
       contents: write
     steps:
+      # Needed for docs/release-notes-1.0.9.md, which is the release body.
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
       - uses: actions/download-artifact@v4
         with:
           path: _artifacts
